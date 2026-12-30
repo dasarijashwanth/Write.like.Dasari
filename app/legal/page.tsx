@@ -33,6 +33,11 @@ export default function LegalPage() {
         <p>
           WriteLikeDasari does not ask for your LinkedIn password, session cookies, or account login, and does not post automatically to LinkedIn.
         </p>
+
+        <h3>Analytics</h3>
+        <p>
+          We load Google Tag Manager to understand general site traffic and improve the tools. You can block analytics cookies or scripts at any time using your browser settings or content blockers.
+        </p>
       </div>
 
       <hr className="legal-divider" />

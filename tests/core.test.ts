@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { formatForLinkedIn, getTextStats, LINKEDIN_SPACER, plainText, toggleStyle } from "../lib/unicode.ts";
+import { cleanPastedText, formatForLinkedIn, getTextStats, LINKEDIN_SPACER, plainText, toggleStyle } from "../lib/unicode.ts";
 import { applyMyStyle, DEFAULT_MY_STYLE } from "../lib/myStyle.ts";
 
 describe("formatForLinkedIn", () => {
@@ -41,6 +41,13 @@ describe("toggleStyle & plainText", () => {
     assert.notEqual(styled, "Ship fast");
     assert.equal(plainText(styled), "Ship fast");
     assert.equal(toggleStyle(styled, "bold"), "Ship fast");
+  });
+});
+
+describe("cleanPastedText", () => {
+  it("strips invisible spacers, collapses 3+ blank lines, and cleans extra spaces", () => {
+    const messy = `Line one\u2800  \n\n\n\nLine\u00A0\u00A0two\u200B   \n`;
+    assert.equal(cleanPastedText(messy), "Line one\n\nLine two");
   });
 });
 

@@ -24,6 +24,18 @@ export function Header() {
           <Link key={href} href={href} aria-current={path === href || (href === "/tools" && path.startsWith("/tools/")) ? "page" : undefined}>{label}</Link>
         ))}
       </nav>
+      <button
+        type="button"
+        className="theme-btn"
+        aria-label="Quick search tools (Ctrl+K)"
+        title="Search tools (Ctrl+K or /)"
+        onClick={() => window.dispatchEvent(new Event("wld:open-palette"))}
+      >
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+      </button>
       <ThemeToggle />
     </header>
   );

@@ -9,7 +9,7 @@ import { askAI, messageOf } from "@/lib/ai";
 import { applyMyStyle, DEFAULT_MY_STYLE, MY_STYLE_KEY } from "@/lib/myStyle";
 import type { HookStyle, MyStyle } from "@/lib/myStyle";
 import { postToSlides } from "@/lib/postToSlides";
-import { countStyled, formatForLinkedIn, getTextStats, plainText, STRIKE, toggleList, toggleMark, toggleStyle, UNDERLINE } from "@/lib/unicode";
+import { cleanPastedText, countStyled, formatForLinkedIn, getTextStats, plainText, STRIKE, toggleList, toggleMark, toggleStyle, UNDERLINE } from "@/lib/unicode";
 import { STUDIO_KEY, useStored } from "@/lib/useStored";
 
 type DraftStatus = "Idea" | "Draft" | "Ready" | "Posted";
@@ -91,7 +91,7 @@ export function Studio() {
   const [myStyle, setMyStyle] = useStored<MyStyle>(MY_STYLE_KEY, DEFAULT_MY_STYLE);
   const [styleOpen, setStyleOpen] = useState(false);
   const [picker, setPicker] = useState<"symbols" | "emoji" | null>(null);
-  const [phone, setPhone] = useState(false);
+  const [previewMode, setPreviewMode] = useState<"desktop" | "phone" | "profile">("desktop");
   const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [pendingAction, setPendingAction] = useState<string | null>(null);
@@ -258,6 +258,12 @@ export function Studio() {
 
   function deleteDraft(id: string) {
     setDrafts((cur) => cur.filter((d) => d.id !== id));
+  }
+
+  function cleanPaste() {
+    const cleaned = cleanPastedText(text);
+    change(cleaned, 0, 0);
+    setStatus("Cleaned invisible spacers, trailing spaces, and extra blank lines.");
   }
 
   function sendToCarousel() {
@@ -476,6 +482,7 @@ export function Studio() {
               , {stats.words} words, {stats.readSeconds} s read
             </span>
             <div className="row">
+              <button type="button" className="btn line" disabled={busy} onClick={cleanPaste}>Clean paste</button>
               <button type="button" className="btn line" disabled={busy} onClick={saveDraft}>Save draft</button>
               <button type="button" className="btn line" disabled={busy} onClick={sendToCarousel}>Turn into carousel</button>
               <button type="button" className="btn line" disabled={busy} onClick={() => change("", 0, 0)}>Clear</button>
@@ -512,29 +519,55 @@ export function Studio() {
       </div>
 
       <div>
-        <div className={phone ? "pv phone" : "pv"}>
+        <div className={previewMode === "phone" ? "pv phone" : "pv"}>
           <div className="row spread">
             <h3>Live preview</h3>
             <div className="seg">
-              <button type="button" aria-pressed={!phone} onClick={() => setPhone(false)}>Desktop</button>
-              <button type="button" aria-pressed={phone} onClick={() => setPhone(true)}>Phone</button>
+              <button type="button" aria-pressed={previewMode === "desktop"} onClick={() => setPreviewMode("desktop")}>Desktop</button>
+              <button type="button" aria-pressed={previewMode === "phone"} onClick={() => setPreviewMode("phone")}>Phone</button>
+              <button type="button" aria-pressed={previewMode === "profile"} onClick={() => setPreviewMode("profile")}>Profile</button>
             </div>
           </div>
-          <div className="post li-post">
-            <PostAuthor name={name} headline={headline} />
-            <div className={expanded ? "txt li-txt" : "txt li-txt cut"}>
-              {finalPost
-                ? finalPost.split(/(#[\p{L}\d_]+)/u).map((part, i) => (i % 2 ? <u key={i}>{part}</u> : part))
-                : "Your post appears here"}
+          {previewMode === "profile" ? (
+            <div className="profile-mock">
+              <div className="profile-banner" aria-hidden="true">
+                <span>{headline ? headline.slice(0, 44) : "Your brand statement"}</span>
+              </div>
+              <div className="profile-body">
+                <div className="profile-avatar" aria-hidden="true" />
+                <div className="profile-info">
+                  <b>{name || "Your name"}</b>
+                  <p>{headline || "Your headline goes here"}</p>
+                  <small>500+ connections</small>
+                </div>
+                <div className="profile-actions" aria-hidden="true">
+                  <span className="p-primary">Open to</span>
+                  <span className="p-outline">Add section</span>
+                  <span className="p-outline">Resources</span>
+                </div>
+              </div>
             </div>
-            <div className="li-more-wrap">
-              <button type="button" className="more li-more" onClick={() => setExpanded(!expanded)}>
-                {expanded ? "…less" : "…more"}
-              </button>
+          ) : (
+            <div className="post li-post">
+              <PostAuthor name={name} headline={headline} />
+              <div className={expanded ? "txt li-txt" : "txt li-txt cut"}>
+                {finalPost
+                  ? finalPost.split(/(#[\p{L}\d_]+)/u).map((part, i) => (i % 2 ? <u key={i}>{part}</u> : part))
+                  : "Your post appears here"}
+              </div>
+              <div className="li-more-wrap">
+                <button type="button" className="more li-more" onClick={() => setExpanded(!expanded)}>
+                  {expanded ? "…less" : "…more"}
+                </button>
+              </div>
+              <PostActions interactive />
             </div>
-            <PostActions interactive />
-          </div>
-          <p className="note gap-top">The fold is approximate. LinkedIn changes it by device.</p>
+          )}
+          <p className="note gap-top">
+            {previewMode === "profile"
+              ? "Banner and headline preview. Build a downloadable 1584 × 396 PNG in Background banner library."
+              : "The fold is approximate. LinkedIn changes it by device."}
+          </p>
         </div>
         <ul className="checks">
           {getChecks(copyReady).map(([good, message], i) => (

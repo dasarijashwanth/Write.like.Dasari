@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CopyButton } from "@/components/CopyButton";
+import { ShareLinkButton } from "@/components/ShareLinkButton";
 import { useStored } from "@/lib/useStored";
 
 type AccountMode = "personal" | "company";
@@ -50,6 +51,28 @@ export function EngagementCalc() {
   const [reposts, setReposts] = useState("11");
   const [clicks, setClicks] = useState("19");
   const [history, setHistory] = useStored<SavedPost[]>("wld-er-history", []);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const acc = p.get("account");
+    const b = p.get("band");
+    if (acc === "personal" || acc === "company") setAccount(acc);
+    if (b && b in FOLLOWER_MEDIANS) setBand(b as FollowerBand);
+    if (p.get("fol")) setFollowers(p.get("fol")!);
+    if (p.get("imp")) setImpressions(p.get("imp")!);
+    if (p.get("rx")) setReactions(p.get("rx")!);
+    if (p.get("cm")) setComments(p.get("cm")!);
+    if (p.get("rp")) setReposts(p.get("rp")!);
+    if (p.get("cl")) setClicks(p.get("cl")!);
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const p = new URLSearchParams({ account, band, fol: followers, imp: impressions, rx: reactions, cm: comments, rp: reposts, cl: clicks });
+    window.history.replaceState(null, "", `?${p.toString()}`);
+  }, [account, band, followers, impressions, reactions, comments, reposts, clicks, hydrated]);
 
   const fol = Math.max(1, Number(followers) || 1);
   const imp = Math.max(0, Number(impressions) || 0);
@@ -175,7 +198,10 @@ export function EngagementCalc() {
         <div>
           <div className="row spread">
             <h2>Your results</h2>
-            <CopyButton text={summary} label="Copy summary" />
+            <div className="row">
+              <ShareLinkButton />
+              <CopyButton text={summary} label="Copy summary" />
+            </div>
           </div>
 
           <div className="stat-grid gap-top">

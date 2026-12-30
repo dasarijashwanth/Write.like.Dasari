@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Script from "next/script";
 import { Figtree, Gabarito } from "next/font/google";
 import { Footer, Header } from "@/components/Chrome";
+import { CommandPalette } from "@/components/CommandPalette";
 import { ScrollEffects } from "@/components/ScrollEffects";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import "./globals.css";
@@ -37,8 +39,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body suppressHydrationWarning>
+        <Script
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-PXWVKRNT"
+          strategy="afterInteractive"
+        />
+        <Script id="gtm-datalayer" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`}
+        </Script>
         <SmoothScroll />
         <ScrollEffects />
+        <CommandPalette />
         <Header />
         <main>{children}</main>
         <Footer />

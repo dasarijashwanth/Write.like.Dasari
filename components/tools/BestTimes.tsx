@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CopyButton } from "@/components/CopyButton";
+import { ShareLinkButton } from "@/components/ShareLinkButton";
 
 type AccountType = "typical" | "top" | "company";
 type Audience = "b2b" | "tech" | "founders" | "creative" | "recruiting";
@@ -142,6 +143,24 @@ export function BestTimes() {
   const [audience, setAudience] = useState<Audience>("b2b");
   const [regionId, setRegionId] = useState("us-east");
   const [picked, setPicked] = useState<{ day: string; slot: string; score: number } | null>(null);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const a = params.get("account");
+    const aud = params.get("audience");
+    const reg = params.get("region");
+    if (a && a in ACCOUNT_TYPES) setAccount(a as AccountType);
+    if (aud && aud in BASE_AUDIENCES) setAudience(aud as Audience);
+    if (reg && REGIONS.some((r) => r.id === reg)) setRegionId(reg);
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const params = new URLSearchParams({ account, audience, region: regionId });
+    window.history.replaceState(null, "", `?${params.toString()}`);
+  }, [account, audience, regionId, hydrated]);
 
   const region = REGIONS.find((r) => r.id === regionId) ?? REGIONS[0];
   const base = BASE_AUDIENCES[audience];
@@ -251,7 +270,10 @@ export function BestTimes() {
           <div className="panel-soft" style={{ marginTop: 0 }}>
             <div className="row spread">
               <h3>Top 5 windows</h3>
-              <CopyButton text={summary} label="Copy windows" />
+              <div className="row">
+                <ShareLinkButton />
+                <CopyButton text={summary} label="Copy windows" />
+              </div>
             </div>
             <div className="pill-row">
               {best.map((item) => (

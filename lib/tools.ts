@@ -98,6 +98,13 @@ export const ALL_TOOLS: ToolItem[] = [
     featured: true,
   },
   {
+    href: "/tools/hooks-library",
+    name: "Hook swipe library",
+    text: "52 proven opening-line templates with zero API key.",
+    art: "52 hooks\nready",
+    category: "writing",
+  },
+  {
     href: "/generate/hashtags",
     name: "Hashtag generator",
     text: "Relevant tags, broad to specific.",

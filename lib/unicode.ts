@@ -129,3 +129,16 @@ export function getTextStats(text: string): TextStats {
     readSeconds: Math.max(1, Math.round(words / 3.6)),
   };
 }
+
+/** Cleans text pasted from Google Docs, Notion, or AI tools without losing real paragraphs. */
+export function cleanPastedText(raw: string): string {
+  return raw
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u2800\u200B\u200C\u200D\uFEFF]/g, "")
+    .replace(/\u00A0/g, " ")
+    .split("\n")
+    .map((line) => line.replace(/[ \t]+$/g, "").replace(/[ \t]{2,}/g, " "))
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}

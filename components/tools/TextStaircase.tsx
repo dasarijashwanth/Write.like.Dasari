@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CopyButton } from "@/components/CopyButton";
+import { ShareLinkButton } from "@/components/ShareLinkButton";
 import { sendToStudio, useStored } from "@/lib/useStored";
 
 type Pattern = "asc" | "desc" | "pyramid" | "valley" | "wave" | "original";
@@ -175,6 +176,31 @@ export function TextStaircase() {
   const [pinFirst, setPinFirst] = useState(false);
   const [pinLast, setPinLast] = useState(true);
   const [blankBetween, setBlankBetween] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const pat = p.get("pattern");
+    const lst = p.get("list");
+    if (pat && PATTERNS.some(([id]) => id === pat)) setPattern(pat as Pattern);
+    if (lst && LIST_MODES.some(([id]) => id === lst)) setListMode(lst as ListMode);
+    if (p.has("pinFirst")) setPinFirst(p.get("pinFirst") === "1");
+    if (p.has("pinLast")) setPinLast(p.get("pinLast") === "1");
+    if (p.has("blank")) setBlankBetween(p.get("blank") === "1");
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const p = new URLSearchParams({
+      pattern,
+      list: listMode,
+      pinFirst: pinFirst ? "1" : "0",
+      pinLast: pinLast ? "1" : "0",
+      blank: blankBetween ? "1" : "0",
+    });
+    window.history.replaceState(null, "", `?${p.toString()}`);
+  }, [pattern, listMode, pinFirst, pinLast, blankBetween, hydrated]);
 
   const output = arrangeLines(text, pattern, pinFirst, pinLast, blankBetween, listMode);
   const lengths = output.split("\n").filter(Boolean).map((line) => line.length);
@@ -292,6 +318,7 @@ export function TextStaircase() {
                   <button type="button" className="btn line" onClick={openInStudio}>
                     Open in studio
                   </button>
+                  <ShareLinkButton />
                 </div>
               )}
             </article>
