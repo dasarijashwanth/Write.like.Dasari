@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { ToolGrid } from "@/components/ToolGrid";
 import { ALL_TOOLS, TOOL_CATEGORIES } from "@/lib/tools";
 
-export const metadata: Metadata = { title: "Tools" };
+export const metadata: Metadata = {
+  title: "Tools",
+  description: "Browse all 22 free LinkedIn tools by category: writing, profile, strategy, visuals, and analytics.",
+};
 
 export default function ToolsPage() {
   return (

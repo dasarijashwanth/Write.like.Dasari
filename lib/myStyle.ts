@@ -1,5 +1,5 @@
-import { plainText, toggleStyle } from "@/lib/unicode";
-import type { LetterStyle } from "@/lib/unicode";
+import { plainText, toggleStyle } from "./unicode.ts";
+import type { LetterStyle } from "./unicode.ts";
 
 export const MY_STYLE_KEY = "wld-my-style";
 

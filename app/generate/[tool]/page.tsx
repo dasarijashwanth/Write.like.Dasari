@@ -11,7 +11,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { tool } = await params;
-  return isGeneratorId(tool) ? { title: GENERATORS[tool].title } : {};
+  if (!isGeneratorId(tool)) return {};
+  const gen = GENERATORS[tool];
+  return { title: gen.title, description: gen.intro };
 }
 
 export default async function GeneratePage({ params }: Props) {

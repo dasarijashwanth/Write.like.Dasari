@@ -9,9 +9,23 @@ import "./globals.css";
 const body = Figtree({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 const display = Gabarito({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://writelikedasari.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "WriteLikeDasari", template: "%s | WriteLikeDasari" },
-  description: "Write, format, preview and package LinkedIn posts in one place.",
+  description: "22 free LinkedIn tools to write, format, preview, package, and measure posts in one workspace.",
+  openGraph: {
+    type: "website",
+    siteName: "WriteLikeDasari",
+    title: "WriteLikeDasari: Free LinkedIn Writing & Planning Tools",
+    description: "Write, format, preview, build carousels and banners, and measure LinkedIn posts in one calm workspace.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "WriteLikeDasari",
+    description: "22 free LinkedIn tools to write, format, preview, package, and measure posts in one workspace.",
+  },
 };
 
 const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("wld-theme");if(!t){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){}})();`;
@@ -22,7 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <SmoothScroll />
         <ScrollEffects />
         <Header />

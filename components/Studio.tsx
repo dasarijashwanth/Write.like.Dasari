@@ -1,14 +1,28 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
+import { useRouter } from "next/navigation";
 import { CopyButton } from "@/components/CopyButton";
 import { PostActions, PostAuthor } from "@/components/PostParts";
 import { ProModal } from "@/components/ProModal";
 import { askAI, messageOf } from "@/lib/ai";
 import { applyMyStyle, DEFAULT_MY_STYLE, MY_STYLE_KEY } from "@/lib/myStyle";
 import type { HookStyle, MyStyle } from "@/lib/myStyle";
+import { postToSlides } from "@/lib/postToSlides";
 import { countStyled, formatForLinkedIn, getTextStats, plainText, STRIKE, toggleList, toggleMark, toggleStyle, UNDERLINE } from "@/lib/unicode";
 import { STUDIO_KEY, useStored } from "@/lib/useStored";
+
+type DraftStatus = "Idea" | "Draft" | "Ready" | "Posted";
+
+interface SavedDraft {
+  id: string;
+  title: string;
+  text: string;
+  status: DraftStatus;
+  updatedAt: string;
+}
+
+const DRAFT_STATUSES: DraftStatus[] = ["Idea", "Draft", "Ready", "Posted"];
 
 const LIMIT = 3000;
 const SAMPLE = `${toggleStyle("I stopped sending status updates.", "bold")}
@@ -54,7 +68,11 @@ function getChecks(text: string): [boolean, string][] {
 }
 
 export function Studio() {
+  const router = useRouter();
   const [text, setText, ready] = useStored(STUDIO_KEY, SAMPLE);
+  const [drafts, setDrafts] = useStored<SavedDraft[]>("wld-drafts", []);
+  const [draftsOpen, setDraftsOpen] = useState(false);
+  const [draftStatus, setDraftStatus] = useState<DraftStatus>("Draft");
   const [name, setName] = useStored("wld-name", "Your name");
   const [headline, setHeadline] = useStored("wld-headline", "Your headline goes here");
   const [myStyle, setMyStyle] = useStored<MyStyle>(MY_STYLE_KEY, DEFAULT_MY_STYLE);
@@ -198,6 +216,47 @@ export function Studio() {
     }
   }
 
+  function saveDraft() {
+    const clean = text.trim();
+    if (!clean) return setStatus("Write something before saving a draft.");
+    const title = plainText(clean).split("\n")[0].slice(0, 48) || "Untitled draft";
+    const entry: SavedDraft = {
+      id: `${Date.now()}`,
+      title,
+      text,
+      status: draftStatus,
+      updatedAt: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+    };
+    setDrafts((cur) => [entry, ...cur].slice(0, 30));
+    setDraftsOpen(true);
+    setStatus(`Saved "${title}" to your drafts library.`);
+  }
+
+  function loadDraft(item: SavedDraft) {
+    change(item.text, 0, 0);
+    setDraftStatus(item.status);
+    setStatus(`Loaded "${item.title}".`);
+  }
+
+  function updateDraftStatus(id: string, nextStatus: DraftStatus) {
+    setDrafts((cur) => cur.map((d) => (d.id === id ? { ...d, status: nextStatus } : d)));
+  }
+
+  function deleteDraft(id: string) {
+    setDrafts((cur) => cur.filter((d) => d.id !== id));
+  }
+
+  function sendToCarousel() {
+    if (!finalPost.trim()) return setStatus("Write a post first to convert it into slides.");
+    try {
+      const slides = postToSlides(finalPost);
+      localStorage.setItem("wld-slides", JSON.stringify(slides));
+      router.push("/carousel");
+    } catch {
+      setStatus("Could not open carousel maker. Try again.");
+    }
+  }
+
   const finalPost = applyMyStyle(text, myStyle);
   const copyReady = formatForLinkedIn(finalPost);
   const stats = getTextStats(copyReady);
@@ -215,10 +274,67 @@ export function Studio() {
             />
             <span><b>Use My style</b> <span className="note">(auto-applies hook, bullets, signature & tags)</span></span>
           </label>
-          <button type="button" className="link-btn" onClick={() => setStyleOpen((cur) => !cur)}>
-            {styleOpen ? "Hide style" : "Edit My style"}
-          </button>
+          <div className="row">
+            <button type="button" className="link-btn" onClick={() => setDraftsOpen((cur) => !cur)}>
+              {draftsOpen ? "Hide drafts" : `Drafts (${drafts.length})`}
+            </button>
+            <button type="button" className="link-btn" onClick={() => setStyleOpen((cur) => !cur)}>
+              {styleOpen ? "Hide style" : "Edit My style"}
+            </button>
+          </div>
         </div>
+
+        {draftsOpen && (
+          <div className="style-drawer">
+            <div className="row spread">
+              <b>Saved drafts ({drafts.length})</b>
+              <div className="row">
+                <select
+                  aria-label="Draft status"
+                  className="draft-select"
+                  value={draftStatus}
+                  onChange={(e) => setDraftStatus(e.target.value as DraftStatus)}
+                >
+                  {DRAFT_STATUSES.map((st) => (
+                    <option key={st} value={st}>{st}</option>
+                  ))}
+                </select>
+                <button type="button" className="btn mini-btn" onClick={saveDraft}>
+                  Save current
+                </button>
+              </div>
+            </div>
+            {drafts.length === 0 ? (
+              <p className="note">No saved drafts yet. Click Save current to store snapshots in your browser.</p>
+            ) : (
+              <div className="draft-list">
+                {drafts.map((item) => (
+                  <div key={item.id} className="draft-item">
+                    <button type="button" className="draft-open" onClick={() => loadDraft(item)}>
+                      <b>{item.title}</b>
+                      <small className="note">{item.updatedAt}</small>
+                    </button>
+                    <div className="row">
+                      <select
+                        aria-label={`Status for ${item.title}`}
+                        className="draft-select"
+                        value={item.status}
+                        onChange={(e) => updateDraftStatus(item.id, e.target.value as DraftStatus)}
+                      >
+                        {DRAFT_STATUSES.map((st) => (
+                          <option key={st} value={st}>{st}</option>
+                        ))}
+                      </select>
+                      <button type="button" className="link-btn" onClick={() => deleteDraft(item.id)}>
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {styleOpen && (
           <div className="style-drawer">
@@ -295,6 +411,8 @@ export function Studio() {
               , {stats.words} words, {stats.readSeconds} s read
             </span>
             <div className="row">
+              <button type="button" className="btn line" disabled={busy} onClick={saveDraft}>Save draft</button>
+              <button type="button" className="btn line" disabled={busy} onClick={sendToCarousel}>Turn into carousel</button>
               <button type="button" className="btn line" disabled={busy} onClick={() => change("", 0, 0)}>Clear</button>
               <CopyButton text={finalPost} label="Copy post" linkedInSpacing />
             </div>

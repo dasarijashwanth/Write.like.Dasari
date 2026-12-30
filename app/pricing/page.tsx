@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Pricing" };
+export const metadata: Metadata = {
+  title: "Pricing",
+  description: "Simple monthly pricing for WriteLikeDasari: Free forever, Pro at $9.99/mo, and Team at $19.99/mo.",
+};
 
 // Placeholder plans until billing is connected.
 const PLANS = [
