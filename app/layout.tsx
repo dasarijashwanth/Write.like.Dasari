@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
 };
 
-const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("wld-theme");if(!t){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){}})();`;
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("wld-theme")||"light";document.documentElement.dataset.theme=t==="dark"?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

@@ -5,7 +5,7 @@ Free, local-first LinkedIn writing, branding, planning, visual, and analytics to
 ## Highlights
 
 - **22 free LinkedIn tools** organized into 5 browsable categories with live filter tabs
-- **Light & dark mode** icon toggle in the header (respects system preference, saved in `localStorage`, zero-flash startup)
+- **Light & dark mode** icon toggle in the header (defaults to light mode, saved in `localStorage`, zero-flash startup)
 - **My style signature format:** Save your hook style, bullet symbol, sign-off, default hashtags, and AI voice note once, then toggle the **Use My style** checkbox in Studio and Generators.
 - **Apple-style scrollytelling & Lenis smooth scrolling:** Inertial scrolling across every page, full-bleed pinned keynote acts, interactive Chaos → Clarity unscrambling draft, converging tool showcase, and scroll-linked card reveals (with `prefers-reduced-motion` support).
 - **Live post studio** with Unicode formatting, mobile/desktop fold preview, and readability warnings

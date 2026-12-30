@@ -41,7 +41,7 @@ const FAQ = [
   ["Which tools are free, and do I need an API key?", "All 22 tools are free to use locally. Only AI-powered drafts (Post, Hook, Headline, About, Hashtag, and Studio edits) require an ANTHROPIC_API_KEY in .env.local; everything else works out of the box."],
   ["Are the banner and carousel exports the right LinkedIn dimensions?", "Yes. Banners export as 1584 × 396 PNGs with a toggleable profile-photo safe zone. Carousel slides export as crisp 4:5 PDFs designed for mobile swipe reading."],
   ["How accurate are the posting times and benchmark calculators?", "They are directional starting benchmarks based on common organic patterns. Use them as a baseline, then compare against your own LinkedIn analytics over 30 days."],
-  ["Does WriteLikeDasari support dark mode?", "Yes. Use the theme button in the header. It matches your system preference on first visit and saves your choice."],
+  ["Does WriteLikeDasari support dark mode?", "Yes. Use the theme button in the header. It opens in light mode by default and saves your choice when you toggle."],
 ];
 
 export default function Home() {
