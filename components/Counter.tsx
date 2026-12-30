@@ -24,7 +24,7 @@ export function Counter() {
   return (
     <section className="page band">
       <h1>Character counter</h1>
-      <p className="lead">Paste once, see every LinkedIn field limit — matched exactly with Post Studio.</p>
+      <p className="lead">Paste once, see every LinkedIn field limit, matched exactly with Post Studio.</p>
       <textarea
         className="count-box"
         rows={6}

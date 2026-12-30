@@ -34,7 +34,7 @@ const CHAPTERS: Chapter[] = [
   {
     step: "02",
     title: "Shape it with your signature style",
-    body: "Apply bold openings, clean arrow lists, and your saved My style sign-off with a single checkbox — no manual copy-pasting.",
+    body: "Apply bold openings, clean arrow lists, and your saved My style sign-off with a single checkbox. No manual copy-pasting.",
     href: "/studio",
     cta: "Open the studio",
     previewTag: "Format",

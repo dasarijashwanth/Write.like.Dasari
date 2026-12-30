@@ -9,9 +9,9 @@ const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const SLOTS = ["07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00"];
 
 const REGIONS = [
-  { id: "us-east", label: "United States (Eastern)", shift: 0, note: "Strong early business check-ins around 08:00–11:00 EST." },
+  { id: "us-east", label: "United States (Eastern)", shift: 0, note: "Strong early business check-ins around 08:00 to 11:00 EST." },
   { id: "us-west", label: "United States (Pacific)", shift: 0, note: "Pair mornings with late-morning overlap for East Coast readers." },
-  { id: "uk", label: "United Kingdom (GMT/BST)", shift: 0, note: "Tuesday–Thursday mid-mornings lead, with quiet Sunday evening reading." },
+  { id: "uk", label: "United Kingdom (GMT/BST)", shift: 0, note: "Tuesday to Thursday mid-mornings lead, with quiet Sunday evening reading." },
   { id: "eu", label: "Europe (CET/CEST)", shift: 0, note: "Mid-morning breaks and post-lunch check-ins perform steadily." },
   { id: "in", label: "India (IST)", shift: 1, note: "Activity often runs slightly later into late morning and early evening." },
   { id: "apac", label: "Australia / APAC", shift: 0, note: "Morning commute windows and early afternoon breaks work well." },
@@ -46,7 +46,7 @@ const ACCOUNT_TYPES: Record<AccountType, { label: string; desc: string; mod: num
   },
   company: {
     label: "Company page",
-    desc: "Strictly stronger during core Tuesday–Thursday business hours; quieter evenings & weekends.",
+    desc: "Strictly stronger during core Tuesday to Thursday business hours; quieter evenings & weekends.",
     mod: [
       [-1, 0, 0, 0, -1, -1, -1],
       [0, 0, 0, 0, 0, -1, -1],
@@ -75,7 +75,7 @@ const BASE_AUDIENCES: Record<Audience, { label: string; note: string; scores: nu
   },
   tech: {
     label: "Software, AI & engineering",
-    note: "Engineers engage during early focus breaks and right after lunch, with Tuesday–Thursday peaks.",
+    note: "Engineers engage during early focus breaks and right after lunch, with Tuesday to Thursday peaks.",
     scores: [
       [2, 4, 3, 3, 2, 2, 1],
       [3, 5, 4, 4, 3, 2, 2],
@@ -114,7 +114,7 @@ const BASE_AUDIENCES: Record<Audience, { label: string; note: string; scores: nu
   },
   recruiting: {
     label: "Job seekers & hiring teams",
-    note: "Monday–Wednesday mornings lead for open roles, with a smaller Sunday evening bump.",
+    note: "Monday to Wednesday mornings lead for open roles, with a smaller Sunday evening bump.",
     scores: [
       [3, 5, 4, 3, 2, 1, 1],
       [3, 5, 5, 3, 2, 1, 1],
@@ -170,7 +170,7 @@ export function BestTimes() {
       <section className="band">
         <h1>Best times to post</h1>
         <p className="lead">
-          Compare posting windows across account types, audience focus, and region — using your target audience’s local clock.
+          Compare posting windows across account types, audience focus, and region using your target audience’s local clock.
         </p>
 
         <div className="seg seg-wrap gap-top" role="group" aria-label="Account type">
@@ -239,10 +239,10 @@ export function BestTimes() {
             </div>
             <p className="note gap-top">
               {picked.score >= 4
-                ? "Strong early-engagement window. Stay active for 15–20 minutes after posting to reply to early comments."
+                ? "Strong early-engagement window. Stay active for 15 to 20 minutes after posting to reply to early comments."
                 : picked.score === 3
-                  ? "Solid secondary slot — useful when you post more than 3 times a week."
-                  : "Quieter window. Good for experimenting with evergreen drafts, or move it into a Tuesday–Thursday morning slot."}
+                  ? "Solid secondary slot, useful when you post more than 3 times a week."
+                  : "Quieter window. Good for experimenting with evergreen drafts, or move it into a Tuesday to Thursday morning slot."}
             </p>
           </div>
         )}
@@ -293,7 +293,7 @@ export function BestTimes() {
         </details>
         <details>
           <summary>Do company pages and personal profiles peak at the same time?</summary>
-          <p>Usually not. Personal profiles often see early-morning and light weekend browsing, while company pages skew heavily toward core Tuesday–Thursday work hours.</p>
+          <p>Usually not. Personal profiles often see early-morning and light weekend browsing, while company pages skew heavily toward core Tuesday to Thursday work hours.</p>
         </details>
       </section>
     </div>

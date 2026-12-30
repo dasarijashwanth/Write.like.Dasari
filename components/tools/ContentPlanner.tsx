@@ -91,7 +91,7 @@ export function ContentPlanner() {
   });
 
   const exportText = `Weekly LinkedIn Content Plan\nGoal: ${goalInfo.label}\nNiche: ${topic}\nBudget: ${budgetInfo.label}\n\n${items
-    .map((item) => `${item.day} — ${item.format} (${item.pillar}, ~${item.time})\n${item.angle}`)
+    .map((item) => `${item.day}: ${item.format} (${item.pillar}, ~${item.time})\n${item.angle}`)
     .join("\n\n")}`;
 
   return (

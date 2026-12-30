@@ -9,7 +9,7 @@ export default function ToolsPage() {
     <section className="page band on-white">
       <h1>Pick the job you’re stuck on</h1>
       <p className="lead">
-        {ALL_TOOLS.length} free LinkedIn tools across {TOOL_CATEGORIES.length} categories — write, brand, plan, design, and measure in one workspace.
+        {ALL_TOOLS.length} free LinkedIn tools across {TOOL_CATEGORIES.length} categories to write, brand, plan, design, and measure in one workspace.
       </p>
       <ToolGrid mode="categorized" />
     </section>

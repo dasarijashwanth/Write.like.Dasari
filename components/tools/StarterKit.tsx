@@ -24,7 +24,7 @@ const DAYS: DayItem[] = [
     day: 2,
     title: "Sharpen your headline",
     task: "Move past a bare job title. Put role, value, and searchable keywords inside 220 characters.",
-    prompt: "Pick 2–3 keywords a recruiter or buyer would actually type into LinkedIn search.",
+    prompt: "Pick 2 or 3 keywords a recruiter or buyer would actually type into LinkedIn search.",
     href: "/generate/headlines",
     cta: "Open headline generator",
   },

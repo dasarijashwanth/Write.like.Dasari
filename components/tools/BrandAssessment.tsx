@@ -21,7 +21,7 @@ const PILLARS: Pillar[] = [
     cta: "Take archetype quiz",
     statements: [
       "A stranger can tell what I do and who I help within 5 seconds.",
-      "I know the 2–3 core topics I want to be remembered for.",
+      "I know the 2 or 3 core topics I want to be remembered for.",
     ],
   },
   {
@@ -49,7 +49,7 @@ const PILLARS: Pillar[] = [
   {
     id: "content",
     name: "Content consistency",
-    fix: "Pick a sustainable 2–3 post rhythm using the weekly content planner.",
+    fix: "Pick a sustainable 2 to 3 post rhythm using the weekly content planner.",
     href: "/tools/content-planner",
     cta: "Plan your week",
     statements: [

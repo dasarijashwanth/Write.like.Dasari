@@ -255,7 +255,7 @@ export function Studio() {
                 rows={3}
                 value={myStyle.signature}
                 onChange={(e) => setMyStyle((cur) => ({ ...cur, signature: e.target.value }))}
-                placeholder={"e.g.\n— Dasari\nFollow for practical AI & design notes."}
+                placeholder={"e.g.\nDasari\nFollow for practical AI & design notes."}
               />
             </label>
             <label>

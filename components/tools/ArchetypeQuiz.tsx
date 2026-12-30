@@ -19,7 +19,7 @@ const ARCHETYPES: Record<ArchetypeId, Archetype> = {
     tagline: "You earn trust by showing real work, trade-offs, and shipped outcomes.",
     strengths: ["Turning messy problems into working systems", "Practical proof over abstract theory", "Momentum and clarity"],
     formats: ["Before/after breakdowns", "Build-in-public updates", "Short demo carousels"],
-    headlineFormula: "[Role] | Building [specific thing] for [audience] — sharing what works",
+    headlineFormula: "[Role] | Building [specific thing] for [audience] and sharing what works",
   },
   strategist: {
     name: "The Strategist",
@@ -112,7 +112,7 @@ export function ArchetypeQuiz() {
     <section className="page band">
       <h1>Leadership archetype quiz</h1>
       <p className="lead">
-        Five quick questions to discover the strengths you naturally bring to your work — and how to sound like yourself on LinkedIn.
+        Five quick questions to discover the strengths you naturally bring to your work and how to sound like yourself on LinkedIn.
       </p>
 
       <div className="meter tall gap-top">

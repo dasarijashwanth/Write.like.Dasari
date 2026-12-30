@@ -307,7 +307,7 @@ export function TextStaircase() {
         </details>
         <details>
           <summary>Where else can I use a staircase layout?</summary>
-          <p>Try it in your LinkedIn About section, comments, hiring posts, newsletter intros, or event summaries — anywhere a short list carries the main point.</p>
+          <p>Try it in your LinkedIn About section, comments, hiring posts, newsletter intros, or event summaries, anywhere a short list carries the main point.</p>
         </details>
       </section>
     </div>

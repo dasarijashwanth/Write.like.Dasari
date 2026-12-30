@@ -75,7 +75,7 @@ export function ImageSizeChecker() {
             onDrop={onDrop}
           >
             <p><b>Drop an image here</b></p>
-            <p className="note">PNG, JPG, or WebP — never uploaded anywhere.</p>
+            <p className="note">PNG, JPG, or WebP. Never uploaded anywhere.</p>
             <input type="file" accept="image/*" onChange={onFileChange} aria-label="Choose image to inspect" />
           </div>
 
@@ -118,7 +118,7 @@ export function ImageSizeChecker() {
           </div>
           <div className="stat-card">
             <span>Your ratio</span>
-            <strong>{actualRatio > 0 ? `${actualRatio.toFixed(2)}:1` : "—"}</strong>
+            <strong>{actualRatio > 0 ? `${actualRatio.toFixed(2)}:1` : "n/a"}</strong>
             <small>{ratioOk ? "Matches target" : "Will crop"}</small>
           </div>
         </div>
@@ -130,7 +130,7 @@ export function ImageSizeChecker() {
               <b>Aspect ratio</b>
               <p className="note">
                 {ratioOk
-                  ? "Exact or near-exact match — LinkedIn will display this cleanly without awkward cropping."
+                  ? "Exact or near-exact match. LinkedIn will display this cleanly without awkward cropping."
                   : `Ratio is off by ${(ratioDiff * 100).toFixed(0)}%. Export closer to ${spec.width} × ${spec.height} to avoid unexpected crops.`}
               </p>
             </div>

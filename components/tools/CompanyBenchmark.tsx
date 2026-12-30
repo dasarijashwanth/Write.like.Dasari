@@ -6,14 +6,14 @@ type TierId = "micro" | "small" | "mid" | "large" | "enterprise";
 
 const TIERS: Record<TierId, { label: string; erBench: number; reachBench: number; ctrBench: number }> = {
   micro: { label: "Under 1,000 followers", erBench: 3.8, reachBench: 32, ctrBench: 1.4 },
-  small: { label: "1,000 – 10,000 followers", erBench: 2.9, reachBench: 22, ctrBench: 1.1 },
-  mid: { label: "10,000 – 50,000 followers", erBench: 2.3, reachBench: 14, ctrBench: 0.9 },
-  large: { label: "50,000 – 250,000 followers", erBench: 1.9, reachBench: 9, ctrBench: 0.7 },
+  small: { label: "1,000 to 10,000 followers", erBench: 2.9, reachBench: 22, ctrBench: 1.1 },
+  mid: { label: "10,000 to 50,000 followers", erBench: 2.3, reachBench: 14, ctrBench: 0.9 },
+  large: { label: "50,000 to 250,000 followers", erBench: 1.9, reachBench: 9, ctrBench: 0.7 },
   enterprise: { label: "250,000+ followers", erBench: 1.5, reachBench: 5, ctrBench: 0.5 },
 };
 
 function compareLabel(actual: number, bench: number): { text: string; ok: boolean } {
-  if (bench <= 0) return { text: "—", ok: true };
+  if (bench <= 0) return { text: "n/a", ok: true };
   const diff = ((actual - bench) / bench) * 100;
   return {
     text: `${diff >= 0 ? "+" : ""}${diff.toFixed(0)}% vs tier avg (${bench}%)`,

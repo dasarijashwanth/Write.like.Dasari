@@ -16,20 +16,20 @@ interface SavedPost {
 
 const FOLLOWER_MEDIANS: Record<FollowerBand, { label: string; median: number; note: string }> = {
   "0-2k": { label: "Under 2,000 followers", median: 2.7, note: "Smaller tight-knit networks tend to produce higher percentage rates." },
-  "2k-20k": { label: "2,000 – 20,000 followers", median: 2.5, note: "Rates typically stay steady here when you post consistently." },
-  "20k-50k": { label: "20,000 – 50,000 followers", median: 2.1, note: "Posts increasingly reach second-degree connections outside your core circle." },
-  "50k-100k": { label: "50,000 – 100,000 followers", median: 1.8, note: "Lower percentage often still equals far more total engagements." },
+  "2k-20k": { label: "2,000 to 20,000 followers", median: 2.5, note: "Rates typically stay steady here when you post consistently." },
+  "20k-50k": { label: "20,000 to 50,000 followers", median: 2.1, note: "Posts increasingly reach second-degree connections outside your core circle." },
+  "50k-100k": { label: "50,000 to 100,000 followers", median: 1.8, note: "Lower percentage often still equals far more total engagements." },
   "100k+": { label: "100,000+ followers", median: 1.5, note: "Broad organic reach naturally compresses percentage rates." },
 };
 
 function reachTier(impressions: number) {
   if (impressions >= 15600) {
-    return { name: "Broad / viral reach (15.6k+)", median: 0.9, strong: 1.5, hint: "High reach brings distant readers — lower % is normal at this scale." };
+    return { name: "Broad / viral reach (15.6k+)", median: 0.9, strong: 1.5, hint: "High reach brings distant readers, so a lower % is normal at this scale." };
   }
   if (impressions >= 2800) {
-    return { name: "High reach (2.8k – 15.6k)", median: 1.7, strong: 2.6, hint: "Solid distribution beyond your immediate network." };
+    return { name: "High reach (2.8k to 15.6k)", median: 1.7, strong: 2.6, hint: "Solid distribution beyond your immediate network." };
   }
-  return { name: "Typical reach (under 2.8k)", median: 2.8, strong: 3.6, hint: "Mostly close connections — strong hooks push this past 3.5%." };
+  return { name: "Typical reach (under 2.8k)", median: 2.8, strong: 3.6, hint: "Mostly close connections. Strong hooks push this past 3.5%." };
 }
 
 const BENCHMARKS = [
@@ -110,7 +110,7 @@ export function EngagementCalc() {
       <section className="gen">
         <div className="gen-form">
           <h1>Engagement rate calculator</h1>
-          <p>Use the impression-based formula — the same basis LinkedIn reports in post analytics — and compare against reach and follower tiers.</p>
+          <p>Use the impression-based formula (the same basis LinkedIn reports in post analytics) and compare against reach and follower tiers.</p>
 
           <div className="stack">
             <div className="seg seg-wrap" role="group" aria-label="Account type">

@@ -62,7 +62,7 @@ export function ProModal({ open, feature = "AI tools", onClose, onTryLocal }: Pr
               <li>My style voice rules applied automatically</li>
             </ul>
             <Link className="btn hi" href="/pricing" onClick={onClose}>
-              Upgrade to Pro — $9.99/mo
+              Upgrade to Pro ($9.99/mo)
             </Link>
           </div>
 
@@ -78,7 +78,7 @@ export function ProModal({ open, feature = "AI tools", onClose, onTryLocal }: Pr
               <li>Team content mix & hiring audits</li>
             </ul>
             <Link className="btn line" href="/pricing" onClick={onClose}>
-              Choose Team — $19.99/mo
+              Choose Team ($19.99/mo)
             </Link>
           </div>
         </div>
@@ -101,7 +101,7 @@ export function ProModal({ open, feature = "AI tools", onClose, onTryLocal }: Pr
           )}
         </div>
         <p className="note pro-disclaimer">
-          Payments aren’t connected yet — wire Stripe or another billing provider before charging users.
+          Payments aren’t connected yet. Connect Stripe or another billing provider before charging users.
         </p>
       </div>
     </dialog>

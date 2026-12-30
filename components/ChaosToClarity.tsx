@@ -168,7 +168,7 @@ export function ChaosToClarity() {
             </div>
             <h2>Watch scattered thoughts snap into a clear post</h2>
             <p className="note">
-              Keep scrolling — every line straightens, aligns, and locks into place. Or jump directly to any stage:
+              Keep scrolling and watch every line straighten, align, and lock into place. Or jump to any stage:
             </p>
             <div className="chaos-steps" role="group" aria-label="Jump to story stage">
               <button type="button" className={phaseIndex === 0 ? "on" : ""} onClick={() => jumpTo(0)}>

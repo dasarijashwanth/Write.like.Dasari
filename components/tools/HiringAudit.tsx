@@ -22,9 +22,9 @@ Must-haves:
 • 4+ years designing B2B web products
 • Strong Figma and systems thinking
 
-Compensation: $145k–$170k + meaningful equity.
+Compensation: $145k to $170k + meaningful equity.
 
-Interested? Comment "design" or DM me your portfolio — no cover letter needed.`;
+Interested? Comment "design" or DM me your portfolio. No cover letter needed.`;
 
 function auditPost(text: string): CheckResult[] {
   const trimmed = text.trim();
@@ -46,12 +46,12 @@ function auditPost(text: string): CheckResult[] {
     {
       title: "Focused, realistic requirements",
       passed: /(must[- ]have|what you’ll|what you'll|you bring|experience|years|skills|looking for)/i.test(lower) && lines.length >= 4,
-      tip: "Separate 2–4 real must-haves from nice-to-haves so strong candidates don't self-select out.",
+      tip: "Separate 2 to 4 real must-haves from nice-to-haves so strong candidates don't self-select out.",
     },
     {
       title: "Compensation transparency",
       passed: /(\$|€|£|₹|\b\d{2,3}\s?k\b|salary|comp|compensation|pay range|equity|bonus|ote)/i.test(lower),
-      tip: "Include a realistic salary range (and equity/bonus if applicable) — it boosts both quality and trust.",
+      tip: "Include a realistic salary range (and equity/bonus if applicable). It boosts both quality and trust.",
     },
     {
       title: "Location & work mode",
@@ -66,7 +66,7 @@ function auditPost(text: string): CheckResult[] {
     {
       title: "Scannable formatting & length",
       passed: trimmed.length >= 250 && trimmed.length <= 2200 && lines.length >= 5 && (/[•→\-*]/.test(trimmed) || lines.some((l) => l.length < 70)),
-      tip: "Use short paragraphs and bullet/arrow lists. Aim for 300–1,800 characters so busy readers finish it.",
+      tip: "Use short paragraphs and bullet/arrow lists. Aim for 300 to 1,800 characters so busy readers finish it.",
     },
   ];
 }
@@ -83,7 +83,7 @@ export function HiringAudit() {
   }
 
   const report = `Hiring Post Audit: ${score}/7\n${checks
-    .map((c) => `${c.passed ? "✓" : "✗"} ${c.title}${c.passed ? "" : ` — ${c.tip}`}`)
+    .map((c) => `${c.passed ? "✓" : "✗"} ${c.title}${c.passed ? "" : `: ${c.tip}`}`)
     .join("\n")}`;
 
   return (

@@ -46,7 +46,7 @@ const SAMPLE_REVIEWS: Review[] = [
     name: "Devon R.",
     role: "Recruiter",
     rating: 5,
-    comment: "The hiring post audit caught two things we kept leaving out — salary range and a cleaner call to action.",
+    comment: "The hiring post audit caught two things we kept leaving out: salary range and a cleaner call to action.",
     date: "Sample preview",
     sample: true,
   },
@@ -92,7 +92,7 @@ export function Reviews() {
     setRole("");
     setRating(5);
     setComment("");
-    setNotice("Thanks — your review was added below (saved locally in this browser).");
+    setNotice("Thanks. Your review was added below (saved locally in this browser).");
   }
 
   function remove(id: string) {
@@ -109,7 +109,7 @@ export function Reviews() {
         <div>
           <h2>Reader reviews & feedback</h2>
           <p className="note gap-top">
-            Includes sample placeholder reviews for preview — replace them with real user feedback once launched. New submissions save locally in this browser.
+            Includes sample placeholder reviews for preview. Replace them with real user feedback once launched. New submissions save locally in this browser.
           </p>
         </div>
         {avg && (

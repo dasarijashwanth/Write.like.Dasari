@@ -40,7 +40,7 @@ const ACTS: Act[] = [
     num: "02",
     eyebrow: "Style",
     headline: "One style. Every post.",
-    sub: "Save your hook format, bullet symbol, sign-off, and hashtags once — toggle My style on any draft.",
+    sub: "Save your hook format, bullet symbol, sign-off, and hashtags once, then toggle My style on any draft.",
     ctaLabel: "Try the studio",
     ctaHref: "/studio",
     cardLabel: "My style ✓",
@@ -151,7 +151,7 @@ export function AppleChapters() {
                   className={isCurrent ? "apple-act on" : i < activeIdx ? "apple-act past" : "apple-act next"}
                   aria-hidden={!isCurrent}
                 >
-                  <span className="apple-eyebrow">{act.num} — {act.eyebrow}</span>
+                  <span className="apple-eyebrow">{act.num} · {act.eyebrow}</span>
                   <h2>{act.headline}</h2>
                   <p>{act.sub}</p>
                   <Link className="btn hi" href={act.ctaHref} tabIndex={isCurrent ? 0 : -1}>
