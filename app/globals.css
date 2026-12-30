@@ -242,7 +242,7 @@ input:focus,select:focus{box-shadow:0 0 0 4px #ffd866}
 footer a{transition:color .2s}
 footer a:hover{color:var(--hi)}
 footer .logo span{color:var(--night)}
-@supports(animation-timeline:view()){.tools a,.steps a,.ba>div{animation:up linear both;animation-timeline:view();animation-range:entry 0% entry 70%}@keyframes up{from{translate:0 46px}to{translate:0 0}}}
+/* Legacy view-timeline rule moved into the progressive-enhancement block below */
 @media(max-width:760px){.c1{left:-4px}.c2{right:-4px}}
 
 /* Small helpers */
@@ -421,4 +421,119 @@ footer .logo{text-decoration:none}
 .style-drawer{display:grid;gap:12px;background:var(--soft);border:1.5px solid var(--line);border-radius:12px;padding:16px;margin-top:10px}
 .style-inline{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#ffffff73;border-radius:10px;padding:10px 12px}
 :root[data-theme="dark"] .style-inline{background:#18121180}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Scroll progress hairline & elevated sticky header */
+.scroll-progress{position:fixed;left:0;top:0;width:100%;height:3px;z-index:20;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--blue),var(--hi))}
+header{transition:box-shadow .28s ease,background-color .28s ease,backdrop-filter .28s ease}
+header.scrolled{box-shadow:0 8px 28px #3b24201f;backdrop-filter:blur(12px)}
+:root[data-theme="dark"] header.scrolled{box-shadow:0 10px 30px #00000066}
+
+/* Smooth page enter transition */
+.page{animation:pageIn .52s cubic-bezier(.22,1,.36,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* Sticky scrollytelling showcase (inspired by healthapp.google) */
+.story-band{background:var(--bg);position:relative}
+.story-intro{display:grid;gap:14px;justify-items:start;max-width:680px;margin-bottom:clamp(28px,5vw,56px)}
+.story-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,72px);align-items:start}
+.story-pin-wrap{position:sticky;top:92px}
+.story-stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:var(--soft);border-radius:26px;padding:clamp(20px,3vw,34px);border:1.5px solid var(--line);box-shadow:0 24px 56px #3b24201a}
+:root[data-theme="dark"] .story-stage{box-shadow:0 24px 60px #00000066}
+.story-rail{display:grid;gap:10px}
+.story-rail button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--mute);font:700 13px var(--font-display),sans-serif;cursor:pointer;transition:transform .25s cubic-bezier(.22,1,.36,1),background .25s,color .25s,border-color .25s}
+.story-rail button:hover{transform:scale(1.08);border-color:var(--blue)}
+.story-rail button.on{background:var(--blue);border-color:var(--blue);color:#fff;transform:scale(1.12)}
+.story-card-shell{border-radius:20px;background:var(--bg);border:1.5px solid var(--line);padding:clamp(20px,3vw,30px);min-height:310px;display:grid;align-content:center;transition:background .35s ease,transform .4s cubic-bezier(.22,1,.36,1)}
+.story-card-shell[data-step="1"]{background:#fff7e3}
+.story-card-shell[data-step="2"]{background:#fdeee2}
+.story-card-shell[data-step="3"]{background:#f8e6ec}
+:root[data-theme="dark"] .story-card-shell[data-step="1"]{background:#2c2419}
+:root[data-theme="dark"] .story-card-shell[data-step="2"]{background:#2a1d19}
+:root[data-theme="dark"] .story-card-shell[data-step="3"]{background:#2f1c23}
+.story-card{display:grid;gap:16px;animation:cardSwap .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes cardSwap{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.story-card h3{font-size:clamp(22px,2.4vw,28px)}
+.story-lines{display:grid;gap:10px}
+.story-lines p{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15.5px;max-width:none;border:1px solid var(--line)}
+.story-meter{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:4px}
+.story-meter i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--hi));border-radius:999px;transition:width .45s cubic-bezier(.22,1,.36,1)}
+.story-chapters{display:grid;gap:0}
+.story-chapter{min-height:54vh;display:grid;align-content:center;gap:14px;padding:28px 0;opacity:.38;transform:translateY(10px);transition:opacity .45s ease,transform .5s cubic-bezier(.22,1,.36,1)}
+.story-chapter.on{opacity:1;transform:none}
+.story-num{font:700 14px var(--font-display),sans-serif;letter-spacing:.08em;color:var(--link)}
+.story-chapter h3{font-size:clamp(26px,3vw,34px)}
+.story-chapter p{font-size:17px;color:var(--mute)}
+.story-chapter .btn{justify-self:start;margin-top:4px}
+@media(max-width:860px){
+  .story-grid{grid-template-columns:minmax(0,1fr)}
+  .story-pin-wrap{position:static}
+  .story-stage{grid-template-columns:minmax(0,1fr)}
+  .story-rail{grid-auto-flow:column;justify-content:center}
+  .story-chapter{min-height:auto;opacity:1;transform:none;border-top:1px solid var(--line);padding:24px 0}
+}
+
+/* Native CSS Scroll-Driven Animations (progressive enhancement) */
+@media (prefers-reduced-motion: no-preference){
+  @supports (animation-timeline: scroll()){
+    @keyframes progressGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    .scroll-progress{animation:progressGrow auto linear both;animation-timeline:scroll(root block)}
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)){
+    @keyframes heroDriftText{
+      to{opacity:.25;transform:translateY(-44px) scale(.97)}
+    }
+    @keyframes heroDriftStage{
+      to{transform:translateY(-76px) scale(.95)}
+    }
+    @keyframes heroDriftBg{
+      to{transform:translateY(42px) scale(1.04)}
+    }
+    @keyframes revealLift{
+      from{opacity:0;transform:translateY(42px) scale(.96)}
+      to{opacity:1;transform:none}
+    }
+    @keyframes bandReveal{
+      from{opacity:.18;transform:translateY(34px) scale(.985)}
+      to{opacity:1;transform:none}
+    }
+
+    .hero{view-timeline:--hero-tl block}
+    .hero > div:first-child{
+      animation:heroDriftText linear both;
+      animation-timeline:--hero-tl;
+      animation-range:exit 0% exit 95%;
+    }
+    .hero .stage{
+      animation:heroDriftStage linear both;
+      animation-timeline:--hero-tl;
+      animation-range:exit 0% exit 100%;
+    }
+    .hero .stage::before{
+      animation:heroDriftBg linear both;
+      animation-timeline:--hero-tl;
+      animation-range:exit 0% exit 100%;
+    }
+
+    [data-reveal]{
+      animation:bandReveal linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 48%;
+    }
+    .tools a,.steps a,.ba > div,.review-card,.kit-card,.quiz-card,.cat-section .cat-head{
+      animation:revealLift linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 42%;
+    }
+  }
+}
+
+/* IntersectionObserver fallback when native scroll-driven animations aren't supported */
+.reveal-fallback{opacity:0;transform:translateY(28px) scale(.97);transition:opacity .65s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+.reveal-fallback.is-in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .scroll-progress{display:none}
+  .reveal-fallback,.story-chapter{opacity:1!important;transform:none!important}
+}

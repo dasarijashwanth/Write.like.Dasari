@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Figtree, Gabarito } from "next/font/google";
 import { Footer, Header } from "@/components/Chrome";
+import { ScrollEffects } from "@/components/ScrollEffects";
 import "./globals.css";
 
 const body = Figtree({ subsets: ["latin"], variable: "--font-body" });
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
+        <ScrollEffects />
         <Header />
         <main>{children}</main>
         <Footer />

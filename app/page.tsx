@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HeroDemo } from "@/components/HeroDemo";
 import { Reviews } from "@/components/Reviews";
+import { StoryScroll } from "@/components/StoryScroll";
 import { ToolGrid } from "@/components/ToolGrid";
 import { toggleStyle } from "@/lib/unicode";
 
@@ -62,7 +63,9 @@ export default function Home() {
         </div>
       </div>
 
-      <section className="band">
+      <StoryScroll />
+
+      <section className="band" data-reveal="true">
         <h2>From rough idea to ready to paste</h2>
         <div className="steps">
           {STEPS.map((step) => (
@@ -75,12 +78,12 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="band soft">
+      <section className="band soft" data-reveal="true">
         <h2>Every tool, one workspace</h2>
         <ToolGrid mode="featured" />
       </section>
 
-      <section className="band">
+      <section className="band" data-reveal="true">
         <h2>Same words, easier to read</h2>
         <div className="ba">
           <div><h3>Pasted as is</h3><div className="post">{BEFORE}</div></div>
