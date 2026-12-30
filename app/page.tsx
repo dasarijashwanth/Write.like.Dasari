@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ConvergeShowcase } from "@/components/ConvergeShowcase";
 import { HeroDemo } from "@/components/HeroDemo";
 import { Reviews } from "@/components/Reviews";
 import { StoryScroll } from "@/components/StoryScroll";
@@ -65,6 +66,8 @@ export default function Home() {
 
       <StoryScroll />
 
+      <ConvergeShowcase />
+
       <section className="band" data-reveal="true">
         <h2>From rough idea to ready to paste</h2>
         <div className="steps">
@@ -104,7 +107,7 @@ export default function Home() {
         ))}
       </section>
 
-      <section className="band cta">
+      <section className="band cta" data-reveal="true">
         <h2>Bring a rough draft</h2>
         <Link className="btn dark" href="/studio">Open the studio</Link>
       </section>

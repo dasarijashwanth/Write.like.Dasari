@@ -472,7 +472,31 @@ header.scrolled{box-shadow:0 8px 28px #3b24201f;backdrop-filter:blur(12px)}
   .story-chapter{min-height:auto;opacity:1;transform:none;border-top:1px solid var(--line);padding:24px 0}
 }
 
-/* Native CSS Scroll-Driven Animations (progressive enhancement) */
+/* Converge centerpiece (healthapp.google-inspired scattered tabs uniting into one hub) */
+.converge-band{background:var(--soft);overflow:clip;padding-block:clamp(56px,9vw,112px)}
+.converge-head{text-align:center;display:grid;justify-items:center;gap:12px;max-width:680px;margin:0 auto clamp(32px,6vw,56px)}
+.converge-stage{position:relative;max-width:980px;min-height:460px;margin:0 auto;display:grid;place-items:center;padding:32px 16px}
+.converge-hub{position:relative;z-index:2;background:var(--night);color:#fff;border-radius:28px;padding:clamp(28px,4vw,44px) clamp(28px,5vw,56px);text-align:center;display:grid;gap:14px;justify-items:center;box-shadow:0 30px 70px #3b242040;border:1.5px solid #ffffff1a;max-width:440px}
+:root[data-theme="dark"] .converge-hub{background:#2d1f1b;box-shadow:0 30px 80px #00000080}
+.converge-hub strong{font:800 clamp(28px,4vw,40px)/1.05 var(--font-display),sans-serif;letter-spacing:-.03em}
+.converge-hub span{font-size:15px;color:#ead6c9}
+.converge-chip{position:absolute;z-index:3;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:18px;padding:14px 18px;display:grid;gap:2px;box-shadow:0 16px 38px #3b242024;min-width:170px}
+:root[data-theme="dark"] .converge-chip{box-shadow:0 16px 40px #00000066}
+.converge-chip b{font:700 15px var(--font-display),sans-serif}
+.converge-chip small{font-size:12.5px;color:var(--mute)}
+.converge-chip.t1{left:2%;top:8%}
+.converge-chip.t2{right:2%;top:8%}
+.converge-chip.t3{left:0%;top:44%}
+.converge-chip.t4{right:0%;top:44%}
+.converge-chip.t5{left:6%;bottom:6%}
+.converge-chip.t6{right:6%;bottom:6%}
+@media(max-width:860px){
+  .converge-stage{min-height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .converge-hub{grid-column:1 / -1;order:-1;max-width:none;width:100%}
+  .converge-chip{position:static;min-width:0}
+}
+
+/* Native CSS Scroll-Driven Animations (all pages, progressive enhancement) */
 @media (prefers-reduced-motion: no-preference){
   @supports (animation-timeline: scroll()){
     @keyframes progressGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -489,14 +513,40 @@ header.scrolled{box-shadow:0 8px 28px #3b24201f;backdrop-filter:blur(12px)}
     @keyframes heroDriftBg{
       to{transform:translateY(42px) scale(1.04)}
     }
-    @keyframes revealLift{
-      from{opacity:0;transform:translateY(42px) scale(.96)}
-      to{opacity:1;transform:none}
-    }
     @keyframes bandReveal{
-      from{opacity:.18;transform:translateY(34px) scale(.985)}
+      from{opacity:.14;transform:translateY(40px) scale(.96)}
       to{opacity:1;transform:none}
     }
+    @keyframes convergeLeft{
+      from{opacity:.12;transform:translate(-72px,34px) rotate(-2.5deg) scale(.92)}
+      to{opacity:1;transform:none}
+    }
+    @keyframes convergeCenter{
+      from{opacity:.12;transform:translateY(62px) scale(.9)}
+      to{opacity:1;transform:none}
+    }
+    @keyframes convergeRight{
+      from{opacity:.12;transform:translate(72px,34px) rotate(2.5deg) scale(.92)}
+      to{opacity:1;transform:none}
+    }
+    @keyframes convergeFarLeft{
+      from{opacity:.12;transform:translate(-96px,22px) scale(.9)}
+      to{opacity:1;transform:none}
+    }
+    @keyframes convergeFarRight{
+      from{opacity:.12;transform:translate(96px,22px) scale(.9)}
+      to{opacity:1;transform:none}
+    }
+    @keyframes hubZoom{
+      from{opacity:.4;transform:scale(.82)}
+      to{opacity:1;transform:scale(1)}
+    }
+    @keyframes orbitT1{from{opacity:.15;transform:translate(-140px,-110px) rotate(-14deg) scale(.86)}to{opacity:1;transform:translate(0,0) rotate(-3deg) scale(1)}}
+    @keyframes orbitT2{from{opacity:.15;transform:translate(140px,-110px) rotate(14deg) scale(.86)}to{opacity:1;transform:translate(0,0) rotate(3deg) scale(1)}}
+    @keyframes orbitT3{from{opacity:.15;transform:translate(-165px,0) rotate(-10deg) scale(.86)}to{opacity:1;transform:translate(0,0) rotate(-2deg) scale(1)}}
+    @keyframes orbitT4{from{opacity:.15;transform:translate(165px,0) rotate(10deg) scale(.86)}to{opacity:1;transform:translate(0,0) rotate(2deg) scale(1)}}
+    @keyframes orbitT5{from{opacity:.15;transform:translate(-130px,110px) rotate(10deg) scale(.86)}to{opacity:1;transform:translate(0,0) rotate(2deg) scale(1)}}
+    @keyframes orbitT6{from{opacity:.15;transform:translate(130px,110px) rotate(-10deg) scale(.86)}to{opacity:1;transform:translate(0,0) rotate(-2deg) scale(1)}}
 
     .hero{view-timeline:--hero-tl block}
     .hero > div:first-child{
@@ -515,25 +565,83 @@ header.scrolled{box-shadow:0 8px 28px #3b24201f;backdrop-filter:blur(12px)}
       animation-range:exit 0% exit 100%;
     }
 
-    [data-reveal]{
+    /* Converge centerpiece driven by section scroll timeline */
+    .converge-band{view-timeline:--conv-tl block}
+    .converge-hub{
+      animation:hubZoom linear both;
+      animation-timeline:--conv-tl;
+      animation-range:entry 10% cover 46%;
+    }
+    .converge-chip.t1{animation:orbitT1 linear both;animation-timeline:--conv-tl;animation-range:entry 0% cover 48%}
+    .converge-chip.t2{animation:orbitT2 linear both;animation-timeline:--conv-tl;animation-range:entry 0% cover 48%}
+    .converge-chip.t3{animation:orbitT3 linear both;animation-timeline:--conv-tl;animation-range:entry 5% cover 50%}
+    .converge-chip.t4{animation:orbitT4 linear both;animation-timeline:--conv-tl;animation-range:entry 5% cover 50%}
+    .converge-chip.t5{animation:orbitT5 linear both;animation-timeline:--conv-tl;animation-range:entry 10% cover 52%}
+    .converge-chip.t6{animation:orbitT6 linear both;animation-timeline:--conv-tl;animation-range:entry 10% cover 52%}
+
+    /* Section reveals */
+    [data-reveal],.cat-section .cat-head,.panel-soft,.panel-accent{
       animation:bandReveal linear both;
       animation-timeline:view();
-      animation-range:entry 0% entry 48%;
+      animation-range:entry 0% cover 34%;
     }
-    .tools a,.steps a,.ba > div,.review-card,.kit-card,.quiz-card,.cat-section .cat-head{
-      animation:revealLift linear both;
+
+    /* 3-column converging grids across /, /tools, /pricing, analytics pages */
+    .tools a:nth-child(3n+1),.pr > div:nth-child(1),.stat-grid .stat-card:nth-child(1){
+      animation:convergeLeft linear both;
       animation-timeline:view();
-      animation-range:entry 0% entry 42%;
+      animation-range:entry 0% cover 36%;
+    }
+    .tools a:nth-child(3n+2),.pr > div:nth-child(2),.stat-grid .stat-card:nth-child(2){
+      animation:convergeCenter linear both;
+      animation-timeline:view();
+      animation-range:entry 0% cover 38%;
+    }
+    .tools a:nth-child(3n+3),.pr > div:nth-child(3),.stat-grid .stat-card:nth-child(3){
+      animation:convergeRight linear both;
+      animation-timeline:view();
+      animation-range:entry 0% cover 36%;
+    }
+
+    /* 4-column strips converging inward */
+    .steps a:nth-child(1),.banner-grid .banner-swatch:nth-child(4n+1){
+      animation:convergeFarLeft linear both;animation-timeline:view();animation-range:entry 0% cover 36%;
+    }
+    .steps a:nth-child(2),.banner-grid .banner-swatch:nth-child(4n+2){
+      animation:convergeLeft linear both;animation-timeline:view();animation-range:entry 0% cover 38%;
+    }
+    .steps a:nth-child(3),.banner-grid .banner-swatch:nth-child(4n+3){
+      animation:convergeRight linear both;animation-timeline:view();animation-range:entry 0% cover 38%;
+    }
+    .steps a:nth-child(4),.banner-grid .banner-swatch:nth-child(4n+4){
+      animation:convergeFarRight linear both;animation-timeline:view();animation-range:entry 0% cover 36%;
+    }
+
+    /* 2-column split convergence on EVERY page (/studio, /carousel, /generate/*, /tools/*, /reviews, /ba) */
+    .ba > div:first-child,.reviews-grid > *:first-child,.industry-grid article:nth-child(odd),.kit-card:nth-child(odd),.quiz-card:nth-child(odd),.audit-list li:nth-child(odd),.faq details:nth-child(odd){
+      animation:convergeLeft linear both;
+      animation-timeline:view();
+      animation-range:entry 0% cover 32%;
+    }
+    .ba > div:last-child,.reviews-grid > *:last-child,.industry-grid article:nth-child(even),.kit-card:nth-child(even),.quiz-card:nth-child(even),.audit-list li:nth-child(even),.faq details:nth-child(even){
+      animation:convergeRight linear both;
+      animation-timeline:view();
+      animation-range:entry 0% cover 32%;
+    }
+    .review-card{
+      animation:convergeCenter linear both;
+      animation-timeline:view();
+      animation-range:entry 0% cover 32%;
     }
   }
 }
 
 /* IntersectionObserver fallback when native scroll-driven animations aren't supported */
-.reveal-fallback{opacity:0;transform:translateY(28px) scale(.97);transition:opacity .65s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+.reveal-fallback{opacity:0;transform:translateY(34px) scale(.94);transition:opacity .68s cubic-bezier(.22,1,.36,1),transform .72s cubic-bezier(.22,1,.36,1)}
 .reveal-fallback.is-in{opacity:1;transform:none}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .scroll-progress{display:none}
-  .reveal-fallback,.story-chapter{opacity:1!important;transform:none!important}
+  .reveal-fallback,.story-chapter,.converge-chip,.converge-hub{opacity:1!important;transform:none!important}
 }

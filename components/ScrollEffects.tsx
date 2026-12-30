@@ -1,13 +1,36 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+
+const REVEAL_SELECTOR = [
+  "[data-reveal]",
+  ".tools a",
+  ".steps a",
+  ".ba > div",
+  ".pr > div",
+  ".review-card",
+  ".review-form",
+  ".kit-card",
+  ".quiz-card",
+  ".industry-card",
+  ".audit-list li",
+  ".stat-card",
+  ".banner-swatch",
+  ".plan-card",
+  ".cat-head",
+  ".faq details",
+  ".panel-soft",
+].join(", ");
 
 /**
- * Renders the top scroll progress hairline and attaches a lightweight
- * IntersectionObserver fallback for reveal elements on browsers without
- * native CSS Scroll-Driven Animations.
+ * Global scroll choreography across every route:
+ * - Top scroll progress hairline
+ * - Elevated sticky header state
+ * - Route-aware IntersectionObserver fallback for browsers without native CSS view() timelines
  */
 export function ScrollEffects() {
   const barRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     const prefersMotion = window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
@@ -15,7 +38,7 @@ export function ScrollEffects() {
 
     const header = document.querySelector("header");
     const onScrollHeader = () => {
-      header?.classList.toggle("scrolled", window.scrollY > 18);
+      header?.classList.toggle("scrolled", window.scrollY > 16);
     };
     onScrollHeader();
     window.addEventListener("scroll", onScrollHeader, { passive: true });
@@ -35,7 +58,7 @@ export function ScrollEffects() {
     const supportsView = CSS.supports("(animation-timeline: view()) and (animation-range: entry)");
     let observer: IntersectionObserver | null = null;
     if (!supportsView) {
-      const targets = document.querySelectorAll<HTMLElement>("[data-reveal], .tools a, .steps a, .ba > div, .review-card");
+      const targets = document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR);
       observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
@@ -45,9 +68,10 @@ export function ScrollEffects() {
             }
           }
         },
-        { threshold: 0.14 },
+        { threshold: 0.1 },
       );
       targets.forEach((el) => {
+        el.classList.remove("is-in");
         el.classList.add("reveal-fallback");
         observer?.observe(el);
       });
@@ -58,7 +82,7 @@ export function ScrollEffects() {
       window.removeEventListener("scroll", onScrollBar);
       observer?.disconnect();
     };
-  }, []);
+  }, [pathname]);
 
   return <div ref={barRef} className="scroll-progress" aria-hidden="true" />;
 }
