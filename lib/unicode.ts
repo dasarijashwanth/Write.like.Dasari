@@ -79,3 +79,53 @@ export function toggleList(text: string, prefix: (n: number) => string): string 
 export function countStyled(text: string): number {
   return Array.from(text).filter((c) => toPlain.has(c)).length;
 }
+
+/** Invisible character LinkedIn respects so blank lines aren't collapsed on paste. */
+export const LINKEDIN_SPACER = "\u2800";
+
+/** Normalizes line breaks and puts an invisible spacer on blank lines so LinkedIn keeps spacing. */
+export function formatForLinkedIn(text: string): string {
+  const normalized = text.replace(/\r\n?/g, "\n");
+  const lines = normalized.split("\n");
+  const first = lines.findIndex((line) => line.trim().length > 0);
+  if (first === -1) return "";
+  let last = lines.length - 1;
+  while (last > first && lines[last].trim().length === 0) last--;
+
+  return lines
+    .slice(first, last + 1)
+    .map((line) => (line.trim().length === 0 ? LINKEDIN_SPACER : line.trimEnd()))
+    .join("\n");
+}
+
+export interface TextStats {
+  /** Exact UTF-16 code unit count (matches LinkedIn's post character limit). */
+  linkedInChars: number;
+  /** Visible characters ignoring invisible spacers and surrogate-pair doubling. */
+  visibleChars: number;
+  /** Extra count caused by bold/italic/etc. Unicode surrogate pairs. */
+  styledExtra: number;
+  /** Number of invisible blank-line spacers included for LinkedIn paste fidelity. */
+  spacers: number;
+  words: number;
+  readSeconds: number;
+}
+
+/** Shared counter used by both Post Studio and Character Counter so numbers always match. */
+export function getTextStats(text: string): TextStats {
+  const normalized = text.replace(/\r\n?/g, "\n");
+  const withoutSpacers = normalized.replace(/[\u2800\u200B]/g, "");
+  const visibleChars = Array.from(withoutSpacers).length;
+  const linkedInChars = normalized.length;
+  const spacers = normalized.length - withoutSpacers.length;
+  const styledExtra = Math.max(0, withoutSpacers.length - visibleChars);
+  const words = plainText(withoutSpacers).match(/\S+/g)?.length ?? 0;
+  return {
+    linkedInChars,
+    visibleChars,
+    styledExtra,
+    spacers,
+    words,
+    readSeconds: Math.max(1, Math.round(words / 3.6)),
+  };
+}

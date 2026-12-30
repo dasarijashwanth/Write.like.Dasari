@@ -92,7 +92,7 @@ export function GeneratorForm({ generator }: { generator: Generator }) {
               <article key={`${i}-${text}`} style={{ animationDelay: `${i * 60}ms` }}>
                 {shown}
                 <div className="row">
-                  <CopyButton text={shown} />
+                  <CopyButton text={shown} linkedInSpacing={generator.id === "post" || generator.id === "about"} />
                   <button type="button" className="btn line" onClick={() => open(text)}>Open in studio</button>
                 </div>
               </article>

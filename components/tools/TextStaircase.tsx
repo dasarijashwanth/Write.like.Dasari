@@ -134,7 +134,7 @@ export function TextStaircase() {
               : "Paste a few lines on the left to build a staircase."}
             {output && (
               <div className="row">
-                <CopyButton text={output} />
+                <CopyButton text={output} linkedInSpacing />
                 <button type="button" className="btn line" onClick={openInStudio}>
                   Open in studio
                 </button>

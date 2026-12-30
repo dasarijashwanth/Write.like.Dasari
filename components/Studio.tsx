@@ -6,7 +6,7 @@ import { PostActions, PostAuthor } from "@/components/PostParts";
 import { askAI, messageOf } from "@/lib/ai";
 import { applyMyStyle, DEFAULT_MY_STYLE, MY_STYLE_KEY } from "@/lib/myStyle";
 import type { HookStyle, MyStyle } from "@/lib/myStyle";
-import { countStyled, plainText, STRIKE, toggleList, toggleMark, toggleStyle, UNDERLINE } from "@/lib/unicode";
+import { countStyled, formatForLinkedIn, getTextStats, plainText, STRIKE, toggleList, toggleMark, toggleStyle, UNDERLINE } from "@/lib/unicode";
 import { STUDIO_KEY, useStored } from "@/lib/useStored";
 
 const LIMIT = 3000;
@@ -36,18 +36,19 @@ const AI_EDITS = [
 interface Snapshot { text: string; start: number; end: number }
 
 function getChecks(text: string): [boolean, string][] {
-  const plain = plainText(text);
+  const plain = plainText(text.replace(/[\u2800\u200B]/g, ""));
   const opening = plain.trim().split("\n")[0].length;
   const tags = (plain.match(/#[\p{L}\d_]+/gu) ?? []).length;
   const letters = (plain.match(/[a-z\d]/gi) ?? []).length || 1;
   const styledOk = countStyled(text) / letters < 0.35;
   const longParagraph = plain.split("\n").some((line) => line.length > 280);
+  const { linkedInChars } = getTextStats(text);
   return [
     [opening > 0 && opening <= 80, opening === 0 ? "Add an opening line." : opening <= 80 ? "Opening line is short enough to read at a glance." : `Opening line is ${opening} characters. Try under 80.`],
     [tags <= 5, tags <= 5 ? `${tags} hashtag${tags === 1 ? "" : "s"}, which looks tidy.` : `${tags} hashtags. Consider five or fewer.`],
     [styledOk, styledOk ? "Styled text is used sparingly." : "A lot of styled text. Screen readers may struggle with it."],
     [!longParagraph, longParagraph ? "One paragraph runs long. Break it up for phones." : "Paragraphs are phone friendly."],
-    [text.length <= LIMIT, text.length <= LIMIT ? "Fits the post limit." : `${text.length - LIMIT} characters over the limit.`],
+    [linkedInChars <= LIMIT, linkedInChars <= LIMIT ? "Fits the post limit." : `${linkedInChars - LIMIT} characters over the limit.`],
   ];
 }
 
@@ -196,7 +197,8 @@ export function Studio() {
   }
 
   const finalPost = applyMyStyle(text, myStyle);
-  const words = plainText(finalPost).match(/\S+/g)?.length ?? 0;
+  const copyReady = formatForLinkedIn(finalPost);
+  const stats = getTextStats(copyReady);
 
   return (
     <section className="page band st">
@@ -281,16 +283,18 @@ export function Studio() {
             ))}
           </div>
           <textarea ref={box} className="ta" aria-label="Post text" value={text} readOnly={busy} onChange={onType} onKeyDown={onKeyDown} />
-          <div className={finalPost.length > LIMIT ? "meter over" : "meter"}>
-            <i style={{ width: `${Math.min(100, (finalPost.length / LIMIT) * 100)}%` }} />
+          <div className={stats.linkedInChars > LIMIT ? "meter over" : "meter"}>
+            <i style={{ width: `${Math.min(100, (stats.linkedInChars / LIMIT) * 100)}%` }} />
           </div>
           <div className="foot">
             <span className="note">
-              {finalPost.length.toLocaleString("en-US")} of 3,000 characters, {words} words, {Math.max(1, Math.round(words / 3.6))} s read
+              {stats.linkedInChars.toLocaleString("en-US")} of 3,000 LinkedIn chars
+              {stats.styledExtra > 0 ? ` (${stats.visibleChars.toLocaleString("en-US")} visible)` : ""}
+              , {stats.words} words, {stats.readSeconds} s read
             </span>
             <div className="row">
               <button type="button" className="btn line" disabled={busy} onClick={() => change("", 0, 0)}>Clear</button>
-              <CopyButton text={finalPost} label="Copy post" />
+              <CopyButton text={finalPost} label="Copy post" linkedInSpacing />
             </div>
           </div>
         </div>
@@ -329,7 +333,7 @@ export function Studio() {
           <p className="note gap-top">The fold is approximate. LinkedIn changes it by device.</p>
         </div>
         <ul className="checks">
-          {getChecks(finalPost).map(([good, message], i) => (
+          {getChecks(copyReady).map(([good, message], i) => (
             <li key={i}>
               <svg viewBox="0 0 20 20" role="img" aria-label={good ? "Good" : "Check"}>
                 <circle cx="10" cy="10" r="10" fill={good ? "#a83e55" : "#ffd866"} />
