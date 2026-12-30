@@ -14,8 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/carousel",
     "/counter",
     "/pricing",
-    "/privacy",
-    "/terms",
+    "/legal",
   ];
 
   const generatorPaths = Object.keys(GENERATORS).map((id) => `/generate/${id}`);

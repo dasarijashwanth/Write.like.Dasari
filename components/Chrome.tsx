@@ -35,8 +35,7 @@ export function Footer() {
       <Logo />
       {NAV.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
       <Link href="/counter">Counter</Link>
-      <Link href="/privacy">Privacy</Link>
-      <Link href="/terms">Terms</Link>
+      <Link href="/legal">Privacy &amp; Terms</Link>
       <p>Made by Jashwanth Dasari. Independent project, not affiliated with LinkedIn.</p>
     </footer>
   );
