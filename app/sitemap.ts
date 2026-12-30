@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { GENERATORS } from "@/lib/generators";
 import { ALL_TOOLS } from "@/lib/tools";
 
+export const dynamic = "force-static";
+
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://writelikedasari.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
