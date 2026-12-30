@@ -1,0 +1,39 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const NAV = [
+  ["/tools", "Tools"],
+  ["/studio", "Studio"],
+  ["/carousel", "Carousel"],
+  ["/pricing", "Pricing"],
+];
+
+function Logo() {
+  return <Link className="logo" href="/"><span>WriteLike</span>Dasari</Link>;
+}
+
+export function Header() {
+  const path = usePathname();
+  return (
+    <header>
+      <Logo />
+      <nav aria-label="Main">
+        {NAV.map(([href, label]) => (
+          <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}</Link>
+        ))}
+      </nav>
+    </header>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="band">
+      <Logo />
+      {NAV.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+      <Link href="/counter">Counter</Link>
+      <p>Independent project. Not affiliated with LinkedIn.</p>
+    </footer>
+  );
+}

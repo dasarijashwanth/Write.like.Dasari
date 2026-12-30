@@ -1,0 +1,264 @@
+"use client";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { ChangeEvent, KeyboardEvent } from "react";
+import { CopyButton } from "@/components/CopyButton";
+import { PostActions, PostAuthor } from "@/components/PostParts";
+import { askAI, messageOf } from "@/lib/ai";
+import { countStyled, plainText, STRIKE, toggleList, toggleMark, toggleStyle, UNDERLINE } from "@/lib/unicode";
+import { STUDIO_KEY, useStored } from "@/lib/useStored";
+
+const LIMIT = 3000;
+const SAMPLE = `${toggleStyle("I stopped sending status updates.", "bold")}
+
+Nobody read them. I checked.
+
+Now I send one short note on Friday:
+
+→ What shipped
+→ What is stuck
+→ What I need from you
+
+Replies went from silence to same-day answers.
+
+What would you cut from your weekly update?
+
+#Leadership #Teamwork`;
+
+const AI_EDITS = [
+  ["tighten", "Tighten"],
+  ["opening", "Stronger opening"],
+  ["grammar", "Fix grammar"],
+  ["scan", "Easier to scan"],
+];
+
+interface Snapshot { text: string; start: number; end: number }
+
+function getChecks(text: string): [boolean, string][] {
+  const plain = plainText(text);
+  const opening = plain.trim().split("\n")[0].length;
+  const tags = (plain.match(/#[\p{L}\d_]+/gu) ?? []).length;
+  const letters = (plain.match(/[a-z\d]/gi) ?? []).length || 1;
+  const styledOk = countStyled(text) / letters < 0.35;
+  const longParagraph = plain.split("\n").some((line) => line.length > 280);
+  return [
+    [opening > 0 && opening <= 80, opening === 0 ? "Add an opening line." : opening <= 80 ? "Opening line is short enough to read at a glance." : `Opening line is ${opening} characters. Try under 80.`],
+    [tags <= 5, tags <= 5 ? `${tags} hashtag${tags === 1 ? "" : "s"}, which looks tidy.` : `${tags} hashtags. Consider five or fewer.`],
+    [styledOk, styledOk ? "Styled text is used sparingly." : "A lot of styled text. Screen readers may struggle with it."],
+    [!longParagraph, longParagraph ? "One paragraph runs long. Break it up for phones." : "Paragraphs are phone friendly."],
+    [text.length <= LIMIT, text.length <= LIMIT ? "Fits the post limit." : `${text.length - LIMIT} characters over the limit.`],
+  ];
+}
+
+export function Studio() {
+  const [text, setText, ready] = useStored(STUDIO_KEY, SAMPLE);
+  const [name, setName] = useStored("wld-name", "Your name");
+  const [headline, setHeadline] = useStored("wld-headline", "Your headline goes here");
+  const [phone, setPhone] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("Rewrites the whole post. Undo brings your version back.");
+
+  const box = useRef<HTMLTextAreaElement>(null);
+  const history = useRef<{ items: Snapshot[]; at: number }>({ items: [{ text: SAMPLE, start: 0, end: 0 }], at: 0 });
+  const selection = useRef<[number, number] | null>(null);
+  const lastTyped = useRef(0);
+
+  // Undo should not go back past the draft that was loaded.
+  useEffect(() => {
+    if (ready && box.current) history.current = { items: [{ text: box.current.value, start: 0, end: 0 }], at: 0 };
+  }, [ready]);
+
+  // React resets the cursor when the value changes, so put the selection back.
+  useLayoutEffect(() => {
+    if (!selection.current || !box.current) return;
+    box.current.focus();
+    box.current.setSelectionRange(...selection.current);
+    selection.current = null;
+  }, [text]);
+
+  function remember(value: string, start = 0, end = 0) {
+    const h = history.current;
+    if (h.items[h.at].text === value) return;
+    h.items = [...h.items.slice(0, h.at + 1), { text: value, start, end }].slice(-200);
+    h.at = h.items.length - 1;
+  }
+
+  function change(value: string, start: number, end: number) {
+    if (value === text) return;
+    remember(text, box.current?.selectionStart, box.current?.selectionEnd);
+    remember(value, start, end);
+    selection.current = [start, end];
+    setText(value);
+  }
+
+  function travel(by: number) {
+    remember(text, box.current?.selectionStart, box.current?.selectionEnd);
+    const h = history.current;
+    h.at = Math.max(0, Math.min(h.items.length - 1, h.at + by));
+    const { text: value, start, end } = h.items[h.at];
+    if (value === text) return;
+    selection.current = [start, end];
+    setText(value);
+  }
+
+  /** Changes the selected text, or the current line when nothing is selected. */
+  function transform(fn: (part: string) => string, wholeLines = false) {
+    const el = box.current;
+    if (!el) return;
+    let start = el.selectionStart;
+    let end = el.selectionEnd;
+    if (start === end || wholeLines) {
+      start = start === 0 ? 0 : text.lastIndexOf("\n", start - 1) + 1;
+      const next = text.indexOf("\n", end);
+      end = next < 0 ? text.length : next;
+    }
+    const part = fn(text.slice(start, end));
+    change(text.slice(0, start) + part + text.slice(end), start, start + part.length);
+  }
+
+  function insert(symbol: string) {
+    const el = box.current;
+    if (!el) return;
+    const at = el.selectionStart + symbol.length;
+    change(text.slice(0, el.selectionStart) + symbol + text.slice(el.selectionEnd), at, at);
+  }
+
+  const bold = () => transform((t) => toggleStyle(t, "bold"));
+  const italic = () => transform((t) => toggleStyle(t, "italic"));
+  const underline = () => transform((t) => toggleMark(t, UNDERLINE));
+
+  const toolbar: [string, string, () => void][] = [
+    ["𝗕", "Bold", bold],
+    ["𝘐", "Italic", italic],
+    ["𝘽𝙄", "Bold italic", () => transform((t) => toggleStyle(t, "boldItalic"))],
+    ["U̲", "Underline", underline],
+    ["S̶", "Strikethrough", () => transform((t) => toggleMark(t, STRIKE))],
+    ["𝐒𝐞", "Serif bold", () => transform((t) => toggleStyle(t, "serif"))],
+    ["𝓢𝓬", "Script", () => transform((t) => toggleStyle(t, "script"))],
+    ["𝕆𝕦", "Outline", () => transform((t) => toggleStyle(t, "outline"))],
+    ["𝙼𝚘", "Monospace", () => transform((t) => toggleStyle(t, "mono"))],
+    ["Ｗ", "Wide", () => transform((t) => toggleStyle(t, "wide"))],
+    ["• List", "Bullet list", () => transform((t) => toggleList(t, () => "• "), true)],
+    ["1. List", "Numbered list", () => transform((t) => toggleList(t, (n) => `${n}. `), true)],
+    ["→ List", "Arrow list", () => transform((t) => toggleList(t, () => "→ "), true)],
+    ["✓ List", "Check list", () => transform((t) => toggleList(t, () => "✓ "), true)],
+    ["★", "Insert star", () => insert("★")],
+    ["↓", "Insert down arrow", () => insert("↓")],
+    ["Plain", "Remove styling", () => transform(plainText)],
+    ["Undo", "Undo", () => travel(-1)],
+    ["Redo", "Redo", () => travel(1)],
+  ];
+
+  function onType(event: ChangeEvent<HTMLTextAreaElement>) {
+    // Group quick typing into one undo step.
+    const now = Date.now();
+    if (now - lastTyped.current > 600) remember(text);
+    lastTyped.current = now;
+    setText(event.target.value);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    const key = event.key.toLowerCase();
+    const actions: Record<string, () => void> = {
+      b: bold,
+      i: italic,
+      u: underline,
+      y: () => travel(1),
+      z: () => travel(event.shiftKey ? 1 : -1),
+    };
+    if (!Object.hasOwn(actions, key)) return;
+    event.preventDefault();
+    actions[key]();
+  }
+
+  async function rewrite(action: string) {
+    if (!text.trim()) return setStatus("Write something first.");
+    setBusy(true);
+    setStatus("Rewriting…");
+    try {
+      const result = String(await askAI("edit", { action, text: plainText(text) }));
+      change(result, 0, 0);
+      setStatus("Done. Styling was removed; press Undo to go back.");
+    } catch (error) {
+      setStatus(messageOf(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const words = plainText(text).match(/\S+/g)?.length ?? 0;
+
+  return (
+    <section className="page band st">
+      <div>
+        <h1>Post studio</h1>
+        <div className="ed">
+          <div className="tb" role="toolbar" aria-label="Formatting" onMouseDown={(event) => event.preventDefault()}>
+            {toolbar.map(([label, title, run]) => (
+              <button key={title} type="button" title={title} aria-label={title} disabled={busy} onClick={run}>{label}</button>
+            ))}
+          </div>
+          <textarea ref={box} className="ta" aria-label="Post text" value={text} readOnly={busy} onChange={onType} onKeyDown={onKeyDown} />
+          <div className={text.length > LIMIT ? "meter over" : "meter"}>
+            <i style={{ width: `${Math.min(100, (text.length / LIMIT) * 100)}%` }} />
+          </div>
+          <div className="foot">
+            <span className="note">
+              {text.length.toLocaleString("en-US")} of 3,000 characters, {words} words, {Math.max(1, Math.round(words / 3.6))} s read
+            </span>
+            <div className="row">
+              <button type="button" className="btn line" disabled={busy} onClick={() => change("", 0, 0)}>Clear</button>
+              <CopyButton text={text} label="Copy post" />
+            </div>
+          </div>
+        </div>
+        <h3 className="ai-title">Edit with AI</h3>
+        <div className="row">
+          {AI_EDITS.map(([action, label]) => (
+            <button key={action} type="button" className="btn line" disabled={busy} onClick={() => rewrite(action)}>{label}</button>
+          ))}
+        </div>
+        <p className="note gap-top" role="status">{status}</p>
+      </div>
+
+      <div>
+        <div className={phone ? "pv phone" : "pv"}>
+          <div className="row spread">
+            <h3>Live preview</h3>
+            <div className="seg">
+              <button type="button" aria-pressed={!phone} onClick={() => setPhone(false)}>Desktop</button>
+              <button type="button" aria-pressed={phone} onClick={() => setPhone(true)}>Phone</button>
+            </div>
+          </div>
+          <div className="post">
+            <PostAuthor name={name} headline={headline} />
+            <div className={expanded ? "txt" : "txt cut"}>
+              {text
+                ? text.split(/(#[\p{L}\d_]+)/u).map((part, i) => (i % 2 ? <u key={i}>{part}</u> : part))
+                : "Your post appears here"}
+            </div>
+            <button type="button" className="more" onClick={() => setExpanded(!expanded)}>{expanded ? "Show less" : "Show more"}</button>
+            <PostActions />
+          </div>
+          <p className="note gap-top">The fold is approximate. LinkedIn changes it by device.</p>
+        </div>
+        <ul className="checks">
+          {getChecks(text).map(([good, message], i) => (
+            <li key={i}>
+              <svg viewBox="0 0 20 20" role="img" aria-label={good ? "Good" : "Check"}>
+                <circle cx="10" cy="10" r="10" fill={good ? "#a83e55" : "#ffd866"} />
+                <path d={good ? "M5.5 10.5l3 3 6-7" : "M10 5v6M10 14.5v.1"} fill="none" stroke={good ? "#fff" : "#3b2420"} strokeWidth="2.2" strokeLinecap="round" />
+              </svg>
+              {message}
+            </li>
+          ))}
+        </ul>
+        <div className="stack">
+          <label>Name in preview<input value={name} onChange={(event) => setName(event.target.value)} /></label>
+          <label>Headline in preview<input value={headline} onChange={(event) => setHeadline(event.target.value)} /></label>
+        </div>
+      </div>
+    </section>
+  );
+}

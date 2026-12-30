@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { GeneratorForm } from "@/components/GeneratorForm";
+import { GENERATORS, isGeneratorId } from "@/lib/generators";
+
+interface Props { params: Promise<{ tool: string }> }
+
+export function generateStaticParams() {
+  return Object.keys(GENERATORS).map((tool) => ({ tool }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { tool } = await params;
+  return isGeneratorId(tool) ? { title: GENERATORS[tool].title } : {};
+}
+
+export default async function GeneratePage({ params }: Props) {
+  const { tool } = await params;
+  if (!isGeneratorId(tool)) notFound();
+  return <GeneratorForm key={tool} generator={GENERATORS[tool]} />;
+}
