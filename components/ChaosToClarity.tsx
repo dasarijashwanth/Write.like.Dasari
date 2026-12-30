@@ -144,7 +144,11 @@ export function ChaosToClarity() {
     if (!el) return;
     const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
     const top = window.scrollY + el.getBoundingClientRect().top + scrollable * target;
-    window.scrollTo({ top, behavior: "smooth" });
+    if (window.__lenis) {
+      window.__lenis.scrollTo(top, { duration: 1.0 });
+    } else {
+      window.scrollTo({ top, behavior: "smooth" });
+    }
   }
 
   const phase =

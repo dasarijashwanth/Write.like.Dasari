@@ -432,6 +432,55 @@ header.scrolled{box-shadow:0 8px 28px #3b24201f;backdrop-filter:blur(12px)}
 .page{animation:pageIn .52s cubic-bezier(.22,1,.36,1) both}
 @keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
+/* Lenis smooth scrolling compatibility */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:clip}
+
+/* Apple-style full-bleed pinned keynote chapters */
+.apple-track{position:relative;height:300vh;background:#16100f;color:#fffaf6}
+.apple-pin{position:sticky;top:0;height:100vh;min-height:600px;display:grid;grid-template-rows:1fr auto;align-items:center;overflow:clip;padding:clamp(76px,10vh,110px) max(16px,calc(50vw - 600px)) 28px}
+.apple-glow{position:absolute;inset:0;pointer-events:none;transition:background .7s ease}
+.apple-content{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,6vw,84px);align-items:center;width:100%}
+.apple-copy{position:relative;min-height:300px;display:grid;align-items:center}
+.apple-act{grid-area:1/1;display:grid;gap:16px;justify-items:start;opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
+.apple-act.past{transform:translateY(-36px) scale(.97)}
+.apple-act.next{transform:translateY(42px) scale(.97)}
+.apple-act.on{opacity:1;transform:none;pointer-events:auto}
+.apple-eyebrow{font:700 13px var(--font-display),sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ffd866}
+.apple-act h2{font-size:clamp(38px,5.6vw,68px);line-height:.98;letter-spacing:-.035em;color:#fffaf6;max-width:12ch}
+.apple-act p{font-size:clamp(17px,1.8vw,20px);color:#dcc4b9;max-width:44ch}
+.apple-stage{will-change:transform;transition:transform .12s linear}
+.apple-card{background:#ffffff0f;border:1px solid #ffffff24;backdrop-filter:blur(20px);border-radius:28px;padding:clamp(26px,3.5vw,40px);box-shadow:0 40px 90px #00000070;display:grid;gap:20px;animation:appleCardIn .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes appleCardIn{from{opacity:0;transform:translateY(26px) scale(.95)}to{opacity:1;transform:none}}
+.apple-pill{padding:5px 12px;border-radius:999px;background:#ffd866;color:#181211;font:700 12px var(--font-body),sans-serif}
+.apple-step{font:700 13px var(--font-display),sans-serif;color:#c9b0a6;letter-spacing:.08em}
+.apple-card h3{font-size:clamp(22px,2.5vw,30px);color:#fffaf6;line-height:1.15}
+.apple-lines{display:grid;gap:10px}
+.apple-lines p{margin:0;max-width:none;padding:13px 16px;border-radius:14px;background:#ffffff0d;border:1px solid #ffffff1a;color:#f7ece6;font-size:15.5px;animation:appleCardIn .45s cubic-bezier(.22,1,.36,1) backwards}
+.apple-nav{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:8px;margin:0 auto;border-radius:999px;background:#ffffff12;border:1px solid #ffffff1f;backdrop-filter:blur(16px);overflow:hidden}
+.apple-nav button{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:#c9b0a6;font:600 13.5px var(--font-body),sans-serif;padding:8px 16px;border-radius:999px;cursor:pointer;min-height:38px;transition:background .25s,color .25s}
+.apple-nav button span{font:700 12px var(--font-display),sans-serif;opacity:.75}
+.apple-nav button.on{background:#fffaf6;color:#181211}
+.apple-progress-line{position:absolute;left:0;right:0;bottom:0;height:2px;background:#ffffff14}
+.apple-progress-line i{display:block;height:100%;background:linear-gradient(90deg,#ffd866,#cf5671);transform-origin:0 50%}
+@media(max-width:860px){
+  .apple-track{height:260vh}
+  .apple-pin{padding-top:84px;min-height:640px}
+  .apple-content{grid-template-columns:minmax(0,1fr);gap:24px}
+  .apple-copy{min-height:220px}
+  .apple-act h2{font-size:clamp(32px,8vw,46px)}
+  .apple-nav b{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .apple-track{height:auto}
+  .apple-pin{position:static;height:auto;min-height:0;padding-block:56px}
+  .apple-act{display:none}
+  .apple-act.on{display:grid;position:static;opacity:1;transform:none}
+  .apple-stage{transform:none!important}
+}
+
 /* Interactive scroll-scrubbed Chaos → Clarity storytelling runway */
 .chaos-track{position:relative;height:250vh;background:linear-gradient(180deg,var(--bg) 0%,var(--soft) 48%,var(--bg) 100%)}
 .chaos-sticky{position:sticky;top:64px;height:calc(100vh - 64px);min-height:560px;display:grid;align-items:center;overflow:clip;padding:clamp(20px,3vw,40px) max(16px,calc(50vw - 600px))}

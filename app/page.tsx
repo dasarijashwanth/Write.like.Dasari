@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { AppleChapters } from "@/components/AppleChapters";
 import { ChaosToClarity } from "@/components/ChaosToClarity";
 import { ConvergeShowcase } from "@/components/ConvergeShowcase";
 import { HeroDemo } from "@/components/HeroDemo";
 import { Reviews } from "@/components/Reviews";
-import { StoryScroll } from "@/components/StoryScroll";
 import { ToolGrid } from "@/components/ToolGrid";
 import { toggleStyle } from "@/lib/unicode";
 
@@ -65,9 +65,9 @@ export default function Home() {
         </div>
       </div>
 
-      <ChaosToClarity />
+      <AppleChapters />
 
-      <StoryScroll />
+      <ChaosToClarity />
 
       <ConvergeShowcase />
 
