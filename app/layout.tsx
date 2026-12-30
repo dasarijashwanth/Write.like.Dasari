@@ -6,8 +6,8 @@ import { ScrollEffects } from "@/components/ScrollEffects";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import "./globals.css";
 
-const body = Figtree({ subsets: ["latin"], variable: "--font-body" });
-const display = Gabarito({ subsets: ["latin"], variable: "--font-display" });
+const body = Figtree({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const display = Gabarito({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "WriteLikeDasari", template: "%s | WriteLikeDasari" },
