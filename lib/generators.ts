@@ -1,4 +1,4 @@
-export type GeneratorId = "post" | "hooks" | "headlines" | "hashtags";
+export type GeneratorId = "post" | "hooks" | "headlines" | "about" | "hashtags";
 
 export interface Field {
   id: string;
@@ -66,6 +66,24 @@ export const GENERATORS: Record<GeneratorId, Generator> = {
       "AI Engineer | I automate the repetitive work product and marketing teams dread",
       "I build internal AI tools that give product and marketing teams their week back",
       "AI Engineer for product and marketing: dashboards, automations, fewer spreadsheets",
+    ],
+  },
+  about: {
+    id: "about",
+    title: "About me writer",
+    intro: "Draft a clear LinkedIn About section or Company page overview inside the 2,600-character limit.",
+    resultTitle: "About drafts",
+    fields: [
+      { id: "mode", label: "Writing for", kind: "select", value: "Personal profile", options: ["Personal profile", "Company page"] },
+      { id: "role", label: "Role or company focus", kind: "input", required: true, value: "Product Designer & Design Systems Lead" },
+      { id: "audience", label: "Who should read this?", kind: "input", value: "Hiring managers and startup founders" },
+      { id: "story", label: "What you build, solve, or care about", kind: "area", required: true, value: "Helping early-stage teams turn messy workflows into calm, usable products. I care about shipping fast without breaking consistency." },
+      { id: "proof", label: "Results or proof (optional)", kind: "input", value: "" },
+      { id: "cta", label: "Closing call to action (optional)", kind: "input", value: "Always glad to chat about design systems or early product teams." },
+    ],
+    examples: [
+      "Most early-stage products don’t need more features. They need the existing ones to feel obvious.\n\nI work as a Product Designer & Design Systems Lead, helping hiring managers and startup founders turn messy workflows into calm, usable software.\n\nWhat I focus on:\n→ Untangling complex flows into screens people understand on the first try\n→ Building lightweight design systems that let teams ship faster without drift\n→ Working closely with engineers so the shipped build matches the intent\n\nEarlier work includes [add a concrete outcome, metric, or project].\n\nAlways glad to chat about design systems or early product teams.",
+      "Good design shows up when a user stops asking what a button does.\n\nAs a Product Designer & Design Systems Lead, I partner with teams to replace cluttered workflows with clear patterns they can actually maintain as they grow.\n\nIf you’re building something ambitious and want the product to feel steady and simple, reach out here. [Add email or link if you want one.]",
     ],
   },
   hashtags: {

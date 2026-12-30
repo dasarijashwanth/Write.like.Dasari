@@ -1,27 +1,94 @@
+"use client";
+import { useState } from "react";
 import Link from "next/link";
+import { ALL_TOOLS, TOOL_CATEGORIES } from "@/lib/tools";
+import type { ToolCategoryId, ToolItem } from "@/lib/tools";
 
-const TOOLS = [
-  { href: "/studio", name: "Text formatter", text: "Eight letter styles, lists and symbols.", art: "𝗕 𝘐 𝚖" },
-  { href: "/studio", name: "Post preview", text: "See the fold on phone and desktop.", art: "First line…\nmore" },
-  { href: "/generate/post", name: "Post generator", text: "A full draft from a topic and a tone.", art: "Topic → post" },
-  { href: "/generate/hooks", name: "Hook generator", text: "Six opening lines to choose from.", art: "“Wait, what?”" },
-  { href: "/carousel", name: "Carousel maker", text: "Editable slides and a PDF export.", art: "Swipe →" },
-  { href: "/generate/headlines", name: "Headline generator", text: "Say what you do in 220 characters.", art: "I help…" },
-  { href: "/generate/hashtags", name: "Hashtag generator", text: "Relevant tags, broad to specific.", art: "#one #two" },
-  { href: "/counter", name: "Character counter", text: "Every field limit, side by side.", art: "1,204 / 3,000" },
-  { href: "/video", name: "Video downloader", text: "Coming later, for clips you have the rights to.", art: "↓ mp4" },
-];
-
-export function ToolGrid() {
+function ToolCard({ tool }: { tool: ToolItem }) {
   return (
-    <div className="tools">
-      {TOOLS.map((tool) => (
-        <Link key={tool.name} href={tool.href}>
-          <div aria-hidden="true"><span>{tool.art}</span></div>
-          <h3>{tool.name}</h3>
-          <p>{tool.text}</p>
-        </Link>
-      ))}
-    </div>
+    <Link href={tool.href}>
+      <div aria-hidden="true">
+        <span>{tool.art}</span>
+      </div>
+      <h3>{tool.name}</h3>
+      <p>{tool.text}</p>
+    </Link>
+  );
+}
+
+export function ToolGrid({ mode = "featured" }: { mode?: "featured" | "categorized" }) {
+  const [active, setActive] = useState<ToolCategoryId | "all">("all");
+
+  if (mode === "featured") {
+    const featured = ALL_TOOLS.filter((tool) => tool.featured);
+    return (
+      <>
+        <div className="tools">
+          {featured.map((tool) => (
+            <ToolCard key={tool.name} tool={tool} />
+          ))}
+        </div>
+        <div className="row gap-top-lg">
+          <Link className="btn line" href="/tools">
+            Browse all {ALL_TOOLS.length} free tools →
+          </Link>
+        </div>
+      </>
+    );
+  }
+
+  const visibleCategories = TOOL_CATEGORIES.filter(
+    (category) => active === "all" || category.id === active,
+  );
+
+  return (
+    <>
+      <div className="cat-tabs" role="tablist" aria-label="Tool categories">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={active === "all"}
+          className={active === "all" ? "cat-tab on" : "cat-tab"}
+          onClick={() => setActive("all")}
+        >
+          All <span>{ALL_TOOLS.length}</span>
+        </button>
+        {TOOL_CATEGORIES.map((category) => {
+          const count = ALL_TOOLS.filter((t) => t.category === category.id).length;
+          return (
+            <button
+              key={category.id}
+              type="button"
+              role="tab"
+              aria-selected={active === category.id}
+              className={active === category.id ? "cat-tab on" : "cat-tab"}
+              onClick={() => setActive(category.id)}
+            >
+              {category.label} <span>{count}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {visibleCategories.map((category) => {
+        const items = ALL_TOOLS.filter((t) => t.category === category.id);
+        return (
+          <section key={category.id} className="cat-section">
+            <div className="cat-head">
+              <div>
+                <h2>{category.label}</h2>
+                <p className="note">{category.description}</p>
+              </div>
+              <span className="tag">{items.length} {items.length === 1 ? "tool" : "tools"}</span>
+            </div>
+            <div className="tools">
+              {items.map((tool) => (
+                <ToolCard key={tool.name} tool={tool} />
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </>
   );
 }

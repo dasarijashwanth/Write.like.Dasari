@@ -12,9 +12,14 @@ export const metadata: Metadata = {
   description: "Write, format, preview and package LinkedIn posts in one place.",
 };
 
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("wld-theme");if(!t){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${body.variable} ${display.variable}`}>
+    <html lang="en" className={`${body.variable} ${display.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <Header />
         <main>{children}</main>

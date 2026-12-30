@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HeroDemo } from "@/components/HeroDemo";
+import { Reviews } from "@/components/Reviews";
 import { ToolGrid } from "@/components/ToolGrid";
 import { toggleStyle } from "@/lib/unicode";
 
@@ -33,7 +34,11 @@ What changed:
 const FAQ = [
   ["How does bold text work in a LinkedIn post?", "LinkedIn has no bold button for posts. The studio swaps your letters for lookalike Unicode characters, so the style travels with the text when you paste."],
   ["Is there a downside to styled letters?", "Yes. Screen readers can misread them and search may not match them. Style a line or two, and keep names, keywords and hashtags plain. The studio warns you when you overdo it."],
-  ["Do you post to my account?", "No. You copy the finished post and paste it yourself, so no LinkedIn login is needed."],
+  ["Do you post to my account or store my data?", "No. You copy finished posts and paste them yourself — no LinkedIn login is needed. Tools like the image checker, banner maker, quizzes, checklists, and drafts run locally in your browser."],
+  ["Which tools are free, and do I need an API key?", "All 22 tools are free to use locally. Only AI-powered drafts (Post, Hook, Headline, About, Hashtag, and Studio edits) require an ANTHROPIC_API_KEY in .env.local; everything else works out of the box."],
+  ["Are the banner and carousel exports the right LinkedIn dimensions?", "Yes. Banners export as 1584 × 396 PNGs with a toggleable profile-photo safe zone. Carousel slides export as crisp 4:5 PDFs designed for mobile swipe reading."],
+  ["How accurate are the posting times and benchmark calculators?", "They are directional starting benchmarks based on common organic patterns. Use them as a baseline, then compare against your own LinkedIn analytics over 30 days."],
+  ["Does WriteLikeDasari support dark mode?", "Yes. Use the Dark/Light button in the header — it automatically matches your system preference on first visit and saves your choice."],
 ];
 
 export default function Home() {
@@ -72,7 +77,7 @@ export default function Home() {
 
       <section className="band soft">
         <h2>Every tool, one workspace</h2>
-        <ToolGrid />
+        <ToolGrid mode="featured" />
       </section>
 
       <section className="band">
@@ -84,7 +89,9 @@ export default function Home() {
         <p className="note gap-top">Sample posts.</p>
       </section>
 
-      <section className="band faq">
+      <Reviews />
+
+      <section className="band faq" id="faq">
         <h2>Questions</h2>
         {FAQ.map(([question, answer], i) => (
           <details key={question} open={i === 0}>

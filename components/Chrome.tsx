@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const NAV = [
   ["/tools", "Tools"],
@@ -20,9 +21,10 @@ export function Header() {
       <Logo />
       <nav aria-label="Main">
         {NAV.map(([href, label]) => (
-          <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}</Link>
+          <Link key={href} href={href} aria-current={path === href || (href === "/tools" && path.startsWith("/tools/")) ? "page" : undefined}>{label}</Link>
         ))}
       </nav>
+      <ThemeToggle />
     </header>
   );
 }

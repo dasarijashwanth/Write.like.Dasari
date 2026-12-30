@@ -30,6 +30,9 @@ export function buildPrompt(task: string, f: Fields): string | null {
     case "headlines":
       if (!f.role) return null;
       return `Write 5 LinkedIn profile headlines under 220 characters, varied in structure. If no proof is given, do not invent any.\n${input("Role", f.role)}\n${input("Helps", f.helps)}\n${input("Proof", f.proof)}\n${STRINGS}`;
+    case "about":
+      if (!f.role || !f.story) return null;
+      return `Write 2 distinct LinkedIn ${f.mode === "Company page" ? "Company page Overview descriptions (under 2000 characters)" : "About sections (under 2600 characters)"}. Open with a specific, non-cliché first two lines, explain what they do and who it helps, use short paragraphs or a clean arrow list, and close with the CTA. If no proof is given, use a [bracket] placeholder.\n${input("Mode", f.mode)}\n${input("Role or focus", f.role)}\n${input("Audience", f.audience)}\n${input("Core story", f.story)}\n${input("Proof", f.proof)}\n${input("CTA", f.cta)}\n${STRINGS}`;
     case "hashtags":
       if (!f.topic) return null;
       return `Suggest LinkedIn hashtags for this post. Return exactly 3 strings: 3 broad tags, then 3 niche tags, then 3 very specific tags. Each string is hashtags separated by spaces.\n${input("Post", f.topic)}\n${STRINGS}`;
