@@ -10,7 +10,47 @@ interface Review {
   rating: number;
   comment: string;
   date: string;
+  sample?: boolean;
 }
+
+const SAMPLE_REVIEWS: Review[] = [
+  {
+    id: "sample-1",
+    name: "Priya N.",
+    role: "Product Manager",
+    rating: 5,
+    comment: "The mobile fold preview saved me from burying my hook under the 'see more' cut. Everything feels fast and uncluttered.",
+    date: "Sample preview",
+    sample: true,
+  },
+  {
+    id: "sample-2",
+    name: "Marcus T.",
+    role: "Software Engineer",
+    rating: 5,
+    comment: "Love having the banner maker, image size checker, and carousel export in one place without signing up for another account.",
+    date: "Sample preview",
+    sample: true,
+  },
+  {
+    id: "sample-3",
+    name: "Hannah K.",
+    role: "Design Lead",
+    rating: 4,
+    comment: "The personal brand assessment and 7-day starter kit made it easy to finally tighten my headline and About section.",
+    date: "Sample preview",
+    sample: true,
+  },
+  {
+    id: "sample-4",
+    name: "Devon R.",
+    role: "Recruiter",
+    rating: 5,
+    comment: "The hiring post audit caught two things we kept leaving out — salary range and a cleaner call to action.",
+    date: "Sample preview",
+    sample: true,
+  },
+];
 
 const MAX_STARS = 5;
 
@@ -25,7 +65,7 @@ function Stars({ value }: { value: number }) {
 }
 
 export function Reviews() {
-  const [reviews, setReviews] = useStored<Review[]>("wld-reviews", []);
+  const [reviews, setReviews] = useStored<Review[]>("wld-reviews-v2", SAMPLE_REVIEWS);
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
   const [rating, setRating] = useState(5);
@@ -69,7 +109,7 @@ export function Reviews() {
         <div>
           <h2>Reader reviews & feedback</h2>
           <p className="note gap-top">
-            Only real reviews submitted by visitors — no invented testimonials. Submissions are stored locally in your browser until a shared database is connected.
+            Includes sample placeholder reviews for preview — replace them with real user feedback once launched. New submissions save locally in this browser.
           </p>
         </div>
         {avg && (
@@ -141,17 +181,18 @@ export function Reviews() {
         <div className="review-list">
           {reviews.length === 0 ? (
             <div className="review-empty">
-              <h3>No reviews yet in this browser</h3>
-              <p className="note">
-                Be the first to share honest feedback using the form. To collect public reviews across all visitors, connect a shared store (such as Supabase, Postgres, or Vercel KV) to this component.
-              </p>
+              <h3>No reviews yet</h3>
+              <p className="note">Share feedback using the form to add one here.</p>
             </div>
           ) : (
             reviews.map((review) => (
               <article key={review.id} className="review-card">
                 <div className="row spread">
                   <Stars value={review.rating} />
-                  <span className="note">{review.date}</span>
+                  <div className="row">
+                    {review.sample && <span className="tag">Sample</span>}
+                    <span className="note">{review.date}</span>
+                  </div>
                 </div>
                 <p>{review.comment}</p>
                 <div className="row spread">

@@ -18,6 +18,7 @@ export interface ToolItem {
   art: string;
   category: ToolCategoryId;
   source?: "AuthoredUp" | "LinkedIn Makeover";
+  ai?: "required" | "optional";
   featured?: boolean;
 }
 
@@ -58,6 +59,7 @@ export const ALL_TOOLS: ToolItem[] = [
     art: "𝗕 𝘐 𝚖",
     category: "writing",
     source: "AuthoredUp",
+    ai: "optional",
     featured: true,
   },
   {
@@ -83,6 +85,7 @@ export const ALL_TOOLS: ToolItem[] = [
     text: "A full draft from a topic and a tone.",
     art: "Topic → post",
     category: "writing",
+    ai: "required",
     featured: true,
   },
   {
@@ -91,6 +94,7 @@ export const ALL_TOOLS: ToolItem[] = [
     text: "Six opening lines to choose from.",
     art: "“Wait, what?”",
     category: "writing",
+    ai: "required",
     featured: true,
   },
   {
@@ -99,6 +103,7 @@ export const ALL_TOOLS: ToolItem[] = [
     text: "Relevant tags, broad to specific.",
     art: "#one #two",
     category: "writing",
+    ai: "required",
     featured: true,
   },
   {
@@ -119,6 +124,7 @@ export const ALL_TOOLS: ToolItem[] = [
     art: "I help…",
     category: "profile",
     source: "AuthoredUp",
+    ai: "required",
     featured: true,
   },
   {
@@ -128,6 +134,7 @@ export const ALL_TOOLS: ToolItem[] = [
     art: "About\n2,600 chars",
     category: "profile",
     source: "AuthoredUp",
+    ai: "required",
   },
   {
     href: "/tools/industry-finder",
@@ -203,6 +210,7 @@ export const ALL_TOOLS: ToolItem[] = [
     text: "Editable slides and a PDF export.",
     art: "Swipe →",
     category: "visuals",
+    ai: "optional",
     featured: true,
   },
   {

@@ -5,11 +5,26 @@ Free, local-first LinkedIn writing, branding, planning, visual, and analytics to
 ## Highlights
 
 - **22 free LinkedIn tools** organized into 5 browsable categories with live filter tabs
-- **Light & dark mode** toggle in the header (respects system preference, saved in `localStorage`, zero-flash startup)
+- **Light & dark mode** icon toggle in the header (respects system preference, saved in `localStorage`, zero-flash startup)
+- **My style signature format** — save your hook style, bullet symbol, sign-off, default hashtags, and AI voice note once, then toggle the **Use My style** checkbox in Studio and Generators
 - **Live post studio** with Unicode formatting, mobile/desktop fold preview, and readability warnings
 - **Privacy-first client tools** — image dimension checks, 1584 × 396 banner PNG export, carousel PDF export, quizzes, checklists, and drafts run right in your browser
 - **Reader reviews & FAQ** — honest local feedback box (no fake testimonials) and practical answers on LinkedIn formatting, privacy, dimensions, and AI setup
 - **Optional AI drafting** via a single server route (`app/api/ai/route.ts`) using Anthropic's API
+
+## AI (API key) vs No-API-key tools
+
+Filter these directly inside `/tools` using the **AI (API key)** and **No API key** tabs:
+
+- **Requires `ANTHROPIC_API_KEY` for fresh generation (5):** Post generator, Hook generator, Headline generator, About me writer, Hashtag generator *(all ship with built-in example output when no key is set)*.
+- **Works offline with optional AI buttons (2):** Text formatter / Studio (optional AI edits), Carousel maker (optional AI 6-slide draft).
+- **100% browser-only, no API key needed (15):** Text staircase, Character counter, Industry finder, Background banner library, Leadership archetype quiz, Personal brand assessment, 7-day brand starter kit, Best times to post, Weekly content mix planner, Hiring post audit, Image size checker, Engagement rate calculator, Company page benchmark, Post preview, Video downloader placeholder.
+
+## Pricing (placeholder plans)
+
+- **Free:** `$0` forever
+- **Pro:** `$9.99 / month`
+- **Team:** `$19.99 / month` (up to 5 seats)
 
 ## Included tools (22 total)
 

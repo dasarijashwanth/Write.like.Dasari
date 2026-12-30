@@ -4,6 +4,8 @@ import type { ChangeEvent, KeyboardEvent } from "react";
 import { CopyButton } from "@/components/CopyButton";
 import { PostActions, PostAuthor } from "@/components/PostParts";
 import { askAI, messageOf } from "@/lib/ai";
+import { applyMyStyle, DEFAULT_MY_STYLE, MY_STYLE_KEY } from "@/lib/myStyle";
+import type { HookStyle, MyStyle } from "@/lib/myStyle";
 import { countStyled, plainText, STRIKE, toggleList, toggleMark, toggleStyle, UNDERLINE } from "@/lib/unicode";
 import { STUDIO_KEY, useStored } from "@/lib/useStored";
 
@@ -53,6 +55,8 @@ export function Studio() {
   const [text, setText, ready] = useStored(STUDIO_KEY, SAMPLE);
   const [name, setName] = useStored("wld-name", "Your name");
   const [headline, setHeadline] = useStored("wld-headline", "Your headline goes here");
+  const [myStyle, setMyStyle] = useStored<MyStyle>(MY_STYLE_KEY, DEFAULT_MY_STYLE);
+  const [styleOpen, setStyleOpen] = useState(false);
   const [phone, setPhone] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -177,7 +181,11 @@ export function Studio() {
     setBusy(true);
     setStatus("Rewriting…");
     try {
-      const result = String(await askAI("edit", { action, text: plainText(text) }));
+      const result = String(await askAI("edit", {
+        action,
+        text: plainText(text),
+        styleNote: myStyle.enabled ? myStyle.voiceNote : "",
+      }));
       change(result, 0, 0);
       setStatus("Done. Styling was removed; press Undo to go back.");
     } catch (error) {
@@ -187,12 +195,84 @@ export function Studio() {
     }
   }
 
-  const words = plainText(text).match(/\S+/g)?.length ?? 0;
+  const finalPost = applyMyStyle(text, myStyle);
+  const words = plainText(finalPost).match(/\S+/g)?.length ?? 0;
 
   return (
     <section className="page band st">
       <div>
         <h1>Post studio</h1>
+        <div className="style-bar gap-top">
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={myStyle.enabled}
+              onChange={(event) => setMyStyle((cur) => ({ ...cur, enabled: event.target.checked }))}
+            />
+            <span><b>Use My style</b> <span className="note">(auto-applies hook, bullets, signature & tags)</span></span>
+          </label>
+          <button type="button" className="link-btn" onClick={() => setStyleOpen((cur) => !cur)}>
+            {styleOpen ? "Hide style" : "Edit My style"}
+          </button>
+        </div>
+
+        {styleOpen && (
+          <div className="style-drawer">
+            <div className="two-col">
+              <label>
+                Hook line style
+                <select
+                  value={myStyle.hookStyle}
+                  onChange={(e) => setMyStyle((cur) => ({ ...cur, hookStyle: e.target.value as HookStyle }))}
+                >
+                  <option value="none">Plain (no style)</option>
+                  <option value="bold">Bold (𝗕)</option>
+                  <option value="italic">Italic (𝘐)</option>
+                  <option value="boldItalic">Bold italic (𝘽𝙄)</option>
+                  <option value="serif">Serif bold (𝐒𝐞)</option>
+                </select>
+              </label>
+              <label>
+                Preferred list bullet
+                <select
+                  value={myStyle.bullet}
+                  onChange={(e) => setMyStyle((cur) => ({ ...cur, bullet: e.target.value as MyStyle["bullet"] }))}
+                >
+                  <option value="">Keep as typed</option>
+                  <option value="→ ">Arrow (→)</option>
+                  <option value="• ">Bullet (•)</option>
+                  <option value="✓ ">Check (✓)</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              Signature / sign-off (appended to every post)
+              <input
+                value={myStyle.signature}
+                onChange={(e) => setMyStyle((cur) => ({ ...cur, signature: e.target.value }))}
+                placeholder="e.g. Follow for practical AI & design notes."
+              />
+            </label>
+            <label>
+              Default hashtags
+              <input
+                value={myStyle.hashtags}
+                onChange={(e) => setMyStyle((cur) => ({ ...cur, hashtags: e.target.value }))}
+                placeholder="e.g. #AI #ProductDesign"
+              />
+            </label>
+            <label>
+              Voice note for AI drafts & edits
+              <textarea
+                rows={2}
+                value={myStyle.voiceNote}
+                onChange={(e) => setMyStyle((cur) => ({ ...cur, voiceNote: e.target.value }))}
+                placeholder="e.g. Short punchy sentences, plain words, no hype."
+              />
+            </label>
+          </div>
+        )}
+
         <div className="ed">
           <div className="tb" role="toolbar" aria-label="Formatting" onMouseDown={(event) => event.preventDefault()}>
             {toolbar.map(([label, title, run]) => (
@@ -200,16 +280,16 @@ export function Studio() {
             ))}
           </div>
           <textarea ref={box} className="ta" aria-label="Post text" value={text} readOnly={busy} onChange={onType} onKeyDown={onKeyDown} />
-          <div className={text.length > LIMIT ? "meter over" : "meter"}>
-            <i style={{ width: `${Math.min(100, (text.length / LIMIT) * 100)}%` }} />
+          <div className={finalPost.length > LIMIT ? "meter over" : "meter"}>
+            <i style={{ width: `${Math.min(100, (finalPost.length / LIMIT) * 100)}%` }} />
           </div>
           <div className="foot">
             <span className="note">
-              {text.length.toLocaleString("en-US")} of 3,000 characters, {words} words, {Math.max(1, Math.round(words / 3.6))} s read
+              {finalPost.length.toLocaleString("en-US")} of 3,000 characters, {words} words, {Math.max(1, Math.round(words / 3.6))} s read
             </span>
             <div className="row">
               <button type="button" className="btn line" disabled={busy} onClick={() => change("", 0, 0)}>Clear</button>
-              <CopyButton text={text} label="Copy post" />
+              <CopyButton text={finalPost} label="Copy post" />
             </div>
           </div>
         </div>
@@ -234,8 +314,8 @@ export function Studio() {
           <div className="post">
             <PostAuthor name={name} headline={headline} />
             <div className={expanded ? "txt" : "txt cut"}>
-              {text
-                ? text.split(/(#[\p{L}\d_]+)/u).map((part, i) => (i % 2 ? <u key={i}>{part}</u> : part))
+              {finalPost
+                ? finalPost.split(/(#[\p{L}\d_]+)/u).map((part, i) => (i % 2 ? <u key={i}>{part}</u> : part))
                 : "Your post appears here"}
             </div>
             <button type="button" className="more" onClick={() => setExpanded(!expanded)}>{expanded ? "Show less" : "Show more"}</button>
@@ -244,7 +324,7 @@ export function Studio() {
           <p className="note gap-top">The fold is approximate. LinkedIn changes it by device.</p>
         </div>
         <ul className="checks">
-          {getChecks(text).map(([good, message], i) => (
+          {getChecks(finalPost).map(([good, message], i) => (
             <li key={i}>
               <svg viewBox="0 0 20 20" role="img" aria-label={good ? "Good" : "Check"}>
                 <circle cx="10" cy="10" r="10" fill={good ? "#a83e55" : "#ffd866"} />

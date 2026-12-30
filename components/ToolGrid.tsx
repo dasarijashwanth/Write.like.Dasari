@@ -4,20 +4,27 @@ import Link from "next/link";
 import { ALL_TOOLS, TOOL_CATEGORIES } from "@/lib/tools";
 import type { ToolCategoryId, ToolItem } from "@/lib/tools";
 
+type FilterId = ToolCategoryId | "all" | "ai" | "no-ai";
+
 function ToolCard({ tool }: { tool: ToolItem }) {
   return (
     <Link href={tool.href}>
-      <div aria-hidden="true">
+      <div className="tool-art" aria-hidden="true">
         <span>{tool.art}</span>
       </div>
       <h3>{tool.name}</h3>
       <p>{tool.text}</p>
+      {tool.ai && (
+        <span className={tool.ai === "required" ? "ai-pill req" : "ai-pill opt"}>
+          {tool.ai === "required" ? "AI · API key" : "Optional AI"}
+        </span>
+      )}
     </Link>
   );
 }
 
 export function ToolGrid({ mode = "featured" }: { mode?: "featured" | "categorized" }) {
-  const [active, setActive] = useState<ToolCategoryId | "all">("all");
+  const [active, setActive] = useState<FilterId>("all");
 
   if (mode === "featured") {
     const featured = ALL_TOOLS.filter((tool) => tool.featured);
@@ -37,8 +44,12 @@ export function ToolGrid({ mode = "featured" }: { mode?: "featured" | "categoriz
     );
   }
 
+  const aiCount = ALL_TOOLS.filter((t) => Boolean(t.ai)).length;
+  const noAiCount = ALL_TOOLS.filter((t) => !t.ai).length;
+
+  const isSpecial = active === "ai" || active === "no-ai";
   const visibleCategories = TOOL_CATEGORIES.filter(
-    (category) => active === "all" || category.id === active,
+    (category) => active === "all" || active === category.id,
   );
 
   return (
@@ -68,27 +79,66 @@ export function ToolGrid({ mode = "featured" }: { mode?: "featured" | "categoriz
             </button>
           );
         })}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={active === "ai"}
+          className={active === "ai" ? "cat-tab ai on" : "cat-tab ai"}
+          onClick={() => setActive("ai")}
+        >
+          AI (API key) <span>{aiCount}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={active === "no-ai"}
+          className={active === "no-ai" ? "cat-tab on" : "cat-tab"}
+          onClick={() => setActive("no-ai")}
+        >
+          No API key <span>{noAiCount}</span>
+        </button>
       </div>
 
-      {visibleCategories.map((category) => {
-        const items = ALL_TOOLS.filter((t) => t.category === category.id);
-        return (
-          <section key={category.id} className="cat-section">
-            <div className="cat-head">
-              <div>
-                <h2>{category.label}</h2>
-                <p className="note">{category.description}</p>
+      {isSpecial ? (
+        <section className="cat-section">
+          <div className="cat-head">
+            <div>
+              <h2>{active === "ai" ? "AI tools (uses ANTHROPIC_API_KEY)" : "Works without an API key"}</h2>
+              <p className="note">
+                {active === "ai"
+                  ? "5 generators rely on the API key for fresh drafts (with built-in examples when unset). Studio and Carousel work offline and include optional AI buttons."
+                  : "All of these tools run completely inside your browser with no API key required."}
+              </p>
+            </div>
+            <span className="tag">{active === "ai" ? `${aiCount} tools` : `${noAiCount} tools`}</span>
+          </div>
+          <div className="tools">
+            {ALL_TOOLS.filter((t) => (active === "ai" ? Boolean(t.ai) : !t.ai)).map((tool) => (
+              <ToolCard key={tool.name} tool={tool} />
+            ))}
+          </div>
+        </section>
+      ) : (
+        visibleCategories.map((category) => {
+          const items = ALL_TOOLS.filter((t) => t.category === category.id);
+          return (
+            <section key={category.id} className="cat-section">
+              <div className="cat-head">
+                <div>
+                  <h2>{category.label}</h2>
+                  <p className="note">{category.description}</p>
+                </div>
+                <span className="tag">{items.length} {items.length === 1 ? "tool" : "tools"}</span>
               </div>
-              <span className="tag">{items.length} {items.length === 1 ? "tool" : "tools"}</span>
-            </div>
-            <div className="tools">
-              {items.map((tool) => (
-                <ToolCard key={tool.name} tool={tool} />
-              ))}
-            </div>
-          </section>
-        );
-      })}
+              <div className="tools">
+                {items.map((tool) => (
+                  <ToolCard key={tool.name} tool={tool} />
+                ))}
+              </div>
+            </section>
+          );
+        })
+      )}
     </>
   );
 }

@@ -1,9 +1,12 @@
 "use client";
 import { useState } from "react";
 import type { FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CopyButton } from "@/components/CopyButton";
 import { askAI, messageOf } from "@/lib/ai";
+import { applyMyStyle, DEFAULT_MY_STYLE, MY_STYLE_KEY } from "@/lib/myStyle";
+import type { MyStyle } from "@/lib/myStyle";
 import type { Generator } from "@/lib/generators";
 import { sendToStudio, useStored } from "@/lib/useStored";
 
@@ -11,6 +14,7 @@ export function GeneratorForm({ generator }: { generator: Generator }) {
   const router = useRouter();
   const defaults = Object.fromEntries(generator.fields.map((field) => [field.id, field.value]));
   const [values, setValues] = useStored<Record<string, string>>(`wld-form-${generator.id}`, defaults);
+  const [myStyle, setMyStyle] = useStored<MyStyle>(MY_STYLE_KEY, DEFAULT_MY_STYLE);
   const [results, setResults] = useState(generator.examples);
   const [status, setStatus] = useState("Example output. Generate to replace it.");
   const [busy, setBusy] = useState(false);
@@ -20,7 +24,8 @@ export function GeneratorForm({ generator }: { generator: Generator }) {
     setBusy(true);
     setStatus("Usually takes a few seconds.");
     try {
-      setResults((await askAI(generator.id, values)) as string[]);
+      const payload = myStyle.enabled ? { ...values, styleNote: myStyle.voiceNote } : values;
+      setResults((await askAI(generator.id, payload)) as string[]);
       setStatus("Check every claim before you post.");
     } catch (error) {
       setStatus(messageOf(error));
@@ -29,8 +34,13 @@ export function GeneratorForm({ generator }: { generator: Generator }) {
     }
   }
 
+  const formatResult = (text: string) =>
+    generator.id === "post" || generator.id === "about"
+      ? applyMyStyle(text, myStyle, generator.id === "post")
+      : text;
+
   function open(text: string) {
-    sendToStudio(text, generator.id === "hashtags");
+    sendToStudio(formatResult(text), generator.id === "hashtags");
     router.push("/studio");
   }
 
@@ -58,6 +68,17 @@ export function GeneratorForm({ generator }: { generator: Generator }) {
               </label>
             );
           })}
+          <div className="style-inline">
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={myStyle.enabled}
+                onChange={(event) => setMyStyle((cur) => ({ ...cur, enabled: event.target.checked }))}
+              />
+              <span>Use My style</span>
+            </label>
+            <Link className="link-btn" href="/studio">Edit style</Link>
+          </div>
           <button className="btn" disabled={busy}>{busy ? "Writing…" : "Generate"}</button>
         </form>
       </div>
@@ -65,15 +86,18 @@ export function GeneratorForm({ generator }: { generator: Generator }) {
         <h2>{generator.resultTitle}</h2>
         <p className="note gap-top" role="status">{status}</p>
         <div className="out">
-          {results.map((text, i) => (
-            <article key={`${i}-${text}`} style={{ animationDelay: `${i * 60}ms` }}>
-              {text}
-              <div className="row">
-                <CopyButton text={text} />
-                <button type="button" className="btn line" onClick={() => open(text)}>Open in studio</button>
-              </div>
-            </article>
-          ))}
+          {results.map((text, i) => {
+            const shown = formatResult(text);
+            return (
+              <article key={`${i}-${text}`} style={{ animationDelay: `${i * 60}ms` }}>
+                {shown}
+                <div className="row">
+                  <CopyButton text={shown} />
+                  <button type="button" className="btn line" onClick={() => open(text)}>Open in studio</button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
