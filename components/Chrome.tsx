@@ -37,7 +37,7 @@ export function Footer() {
       <Link href="/counter">Counter</Link>
       <Link href="/privacy">Privacy</Link>
       <Link href="/terms">Terms</Link>
-      <p>Independent project. Not affiliated with LinkedIn.</p>
+      <p>Made by Jashwanth Dasari. Independent project, not affiliated with LinkedIn.</p>
     </footer>
   );
 }
