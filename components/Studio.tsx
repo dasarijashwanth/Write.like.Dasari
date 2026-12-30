@@ -48,6 +48,19 @@ const AI_EDITS = [
   ["scan", "Easier to scan"],
 ];
 
+const SYMBOL_GROUPS: [string, string[]][] = [
+  ["Arrows", ["→", "←", "↑", "↓", "↗", "↘", "⇒", "➜", "▸", "›", "↳", "↻"]],
+  ["Bullets", ["•", "◦", "▪", "▫", "◆", "◇", "✓", "✔", "✗", "✕", "☐", "☑"]],
+  ["Accents", ["★", "☆", "✦", "✧", "·", "│", "┃", "─", "━", "™", "®", "©", "°", "×", "≈"]],
+  ["Quotes", ["“", "”", "‘", "’", "«", "»", "「", "」", "⟨", "⟩"]],
+];
+
+const EMOJI_GROUPS: [string, string[]][] = [
+  ["Pointers & emphasis", ["👉", "👇", "👆", "🔥", "💡", "✨", "⚡", "🎯", "🚀", "📌", "🧵", "✅", "❌", "⚠️", "⭐"]],
+  ["Work & tech", ["💼", "📈", "📊", "🛠️", "🧠", "📝", "💻", "🤖", "⏱️", "📅", "🏆", "💰", "🤝", "📣", "🔍"]],
+  ["People & tone", ["👏", "🙌", "❤️", "🙏", "😊", "😅", "🤔", "👀", "💯", "🎉", "☕", "👋", "💪", "🫡", "🫶"]],
+];
+
 interface Snapshot { text: string; start: number; end: number }
 
 function getChecks(text: string): [boolean, string][] {
@@ -77,6 +90,7 @@ export function Studio() {
   const [headline, setHeadline] = useStored("wld-headline", "Your headline goes here");
   const [myStyle, setMyStyle] = useStored<MyStyle>(MY_STYLE_KEY, DEFAULT_MY_STYLE);
   const [styleOpen, setStyleOpen] = useState(false);
+  const [picker, setPicker] = useState<"symbols" | "emoji" | null>(null);
   const [phone, setPhone] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -399,7 +413,58 @@ export function Studio() {
             {toolbar.map(([label, title, run]) => (
               <button key={title} type="button" title={title} aria-label={title} disabled={busy} onClick={run}>{label}</button>
             ))}
+            <button
+              type="button"
+              className={picker === "symbols" ? "tb-pick on" : "tb-pick"}
+              aria-expanded={picker === "symbols"}
+              aria-label="Insert symbol"
+              disabled={busy}
+              onClick={() => setPicker((cur) => (cur === "symbols" ? null : "symbols"))}
+            >
+              Ω Symbols
+            </button>
+            <button
+              type="button"
+              className={picker === "emoji" ? "tb-pick on" : "tb-pick"}
+              aria-expanded={picker === "emoji"}
+              aria-label="Insert emoji"
+              disabled={busy}
+              onClick={() => setPicker((cur) => (cur === "emoji" ? null : "emoji"))}
+            >
+              ☺ Emoji
+            </button>
           </div>
+          {picker && (
+            <div
+              className="picker-panel"
+              role="region"
+              aria-label={picker === "symbols" ? "Symbols picker" : "Emoji picker"}
+              onMouseDown={(event) => event.preventDefault()}
+            >
+              <div className="row spread">
+                <b>{picker === "symbols" ? "Insert symbol" : "Insert emoji"}</b>
+                <button type="button" className="link-btn" onClick={() => setPicker(null)}>Close</button>
+              </div>
+              {(picker === "symbols" ? SYMBOL_GROUPS : EMOJI_GROUPS).map(([group, items]) => (
+                <div key={group} className="picker-group">
+                  <span className="note">{group}</span>
+                  <div className="picker-grid">
+                    {items.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        className="picker-item"
+                        aria-label={`Insert ${item}`}
+                        onClick={() => insert(item)}
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
           <textarea ref={box} className="ta" aria-label="Post text" value={text} readOnly={busy} onChange={onType} onKeyDown={onKeyDown} />
           <div className={stats.linkedInChars > LIMIT ? "meter over" : "meter"}>
             <i style={{ width: `${Math.min(100, (stats.linkedInChars / LIMIT) * 100)}%` }} />

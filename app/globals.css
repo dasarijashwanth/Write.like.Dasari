@@ -315,6 +315,13 @@ footer .logo span{color:var(--night)}
 .band.car{padding-block:32px 24px}
 .tools span{white-space:pre-line}
 .tb button:disabled{opacity:.5}
+.tb button.tb-pick{font-size:14px;font-weight:600;padding:0 10px;border:1px solid var(--line);background:var(--bg);margin-left:2px}
+.tb button.tb-pick.on{background:var(--hi);border-color:var(--hi);color:#181211}
+.picker-panel{display:grid;gap:10px;padding:12px 14px;background:var(--soft);border-bottom:1.5px solid var(--line)}
+.picker-group{display:grid;gap:6px}
+.picker-grid{display:flex;flex-wrap:wrap;gap:4px}
+.picker-item{min-width:38px;height:38px;padding:0 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer;display:grid;place-items:center;transition:transform .12s,background .12s,border-color .12s}
+.picker-item:hover{background:var(--hi);border-color:var(--hi);color:#181211;transform:translateY(-2px)}
 .band.video{background:var(--night);color:#fff;min-height:70vh;display:grid;align-content:center;gap:8px}
 .video .lead{color:#ead6c9}
 footer.band{padding-block:36px}
