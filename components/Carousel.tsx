@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
+import { ProModal } from "@/components/ProModal";
 import { askAI, messageOf } from "@/lib/ai";
 import { drawSlide, newId, SAMPLE_SLIDES, SLIDE_H, SLIDE_W, THEMES } from "@/lib/slides";
 import type { Slide } from "@/lib/slides";
@@ -13,6 +14,7 @@ export function Carousel() {
   const [selected, setSelected] = useState(0);
   const [topic, setTopic] = useState("");
   const [busy, setBusy] = useState("");
+  const [showPro, setShowPro] = useState(false);
   const [status, setStatus] = useState("Slides are 1080 by 1350. Upload the PDF as a document post.");
   const [fonts, setFonts] = useState({ display: "sans-serif", body: "sans-serif" });
   const rail = useRef<HTMLDivElement>(null);
@@ -157,10 +159,18 @@ export function Carousel() {
           </div>
           <label>Name on slides<input value={author} onChange={(event) => setAuthor(event.target.value)} /></label>
           <label>Build from a topic<input value={topic} placeholder="Five lessons from my first year managing" onChange={(event) => setTopic(event.target.value)} /></label>
-          <button type="button" className="btn" disabled={busy !== ""} onClick={write}>{busy === "ai" ? "Writing slides…" : "Write slides with AI"}</button>
-          <p className="note">This replaces the slides you have now.</p>
+          <button type="button" className="btn" disabled={busy !== ""} onClick={() => setShowPro(true)}>
+            {busy === "ai" ? "Writing slides…" : "Write slides with Pro AI"}
+          </button>
+          <p className="note">AI slide drafting requires Pro ($9.99/mo) and replaces the slides you have now.</p>
         </div>
       </section>
+      <ProModal
+        open={showPro}
+        feature="AI carousel builder"
+        onClose={() => setShowPro(false)}
+        onTryLocal={write}
+      />
     </div>
   );
 }

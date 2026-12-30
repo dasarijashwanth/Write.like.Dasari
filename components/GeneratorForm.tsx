@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CopyButton } from "@/components/CopyButton";
+import { ProModal } from "@/components/ProModal";
 import { askAI, messageOf } from "@/lib/ai";
 import { applyMyStyle, DEFAULT_MY_STYLE, MY_STYLE_KEY } from "@/lib/myStyle";
 import type { MyStyle } from "@/lib/myStyle";
@@ -16,11 +17,11 @@ export function GeneratorForm({ generator }: { generator: Generator }) {
   const [values, setValues] = useStored<Record<string, string>>(`wld-form-${generator.id}`, defaults);
   const [myStyle, setMyStyle] = useStored<MyStyle>(MY_STYLE_KEY, DEFAULT_MY_STYLE);
   const [results, setResults] = useState(generator.examples);
-  const [status, setStatus] = useState("Example output. Generate to replace it.");
+  const [status, setStatus] = useState("Example output. AI generation requires Pro ($9.99/mo).");
   const [busy, setBusy] = useState(false);
+  const [showPro, setShowPro] = useState(false);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function runGenerate() {
     setBusy(true);
     setStatus("Usually takes a few seconds.");
     try {
@@ -32,6 +33,11 @@ export function GeneratorForm({ generator }: { generator: Generator }) {
     } finally {
       setBusy(false);
     }
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setShowPro(true);
   }
 
   const formatResult = (text: string) =>
@@ -79,9 +85,17 @@ export function GeneratorForm({ generator }: { generator: Generator }) {
             </label>
             <Link className="link-btn" href="/studio">Edit style</Link>
           </div>
-          <button className="btn" disabled={busy}>{busy ? "Writing…" : "Generate"}</button>
+          <button className="btn" disabled={busy}>
+            {busy ? "Writing…" : "Generate with Pro AI"}
+          </button>
         </form>
       </div>
+      <ProModal
+        open={showPro}
+        feature={generator.title}
+        onClose={() => setShowPro(false)}
+        onTryLocal={runGenerate}
+      />
       <div>
         <h2>{generator.resultTitle}</h2>
         <p className="note gap-top" role="status">{status}</p>

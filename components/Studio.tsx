@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
 import { CopyButton } from "@/components/CopyButton";
 import { PostActions, PostAuthor } from "@/components/PostParts";
+import { ProModal } from "@/components/ProModal";
 import { askAI, messageOf } from "@/lib/ai";
 import { applyMyStyle, DEFAULT_MY_STYLE, MY_STYLE_KEY } from "@/lib/myStyle";
 import type { HookStyle, MyStyle } from "@/lib/myStyle";
@@ -61,7 +62,8 @@ export function Studio() {
   const [phone, setPhone] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState("Rewrites the whole post. Undo brings your version back.");
+  const [pendingAction, setPendingAction] = useState<string | null>(null);
+  const [status, setStatus] = useState("AI edits require Pro ($9.99/mo). Undo brings your version back.");
 
   const box = useRef<HTMLTextAreaElement>(null);
   const history = useRef<{ items: Snapshot[]; at: number }>({ items: [{ text: SAMPLE, start: 0, end: 0 }], at: 0 });
@@ -298,13 +300,32 @@ export function Studio() {
             </div>
           </div>
         </div>
-        <h3 className="ai-title">Edit with AI</h3>
+        <div className="row spread ai-title">
+          <h3>Edit with AI</h3>
+          <span className="tag">Pro · $9.99/mo</span>
+        </div>
         <div className="row">
           {AI_EDITS.map(([action, label]) => (
-            <button key={action} type="button" className="btn line" disabled={busy} onClick={() => rewrite(action)}>{label}</button>
+            <button
+              key={action}
+              type="button"
+              className="btn line"
+              disabled={busy}
+              onClick={() => setPendingAction(action)}
+            >
+              {label}
+            </button>
           ))}
         </div>
         <p className="note gap-top" role="status">{status}</p>
+        <ProModal
+          open={pendingAction !== null}
+          feature="Studio AI edits"
+          onClose={() => setPendingAction(null)}
+          onTryLocal={() => {
+            if (pendingAction) rewrite(pendingAction);
+          }}
+        />
       </div>
 
       <div>

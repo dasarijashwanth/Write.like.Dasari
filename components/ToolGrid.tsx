@@ -16,7 +16,7 @@ function ToolCard({ tool }: { tool: ToolItem }) {
       <p>{tool.text}</p>
       {tool.ai && (
         <span className={tool.ai === "required" ? "ai-pill req" : "ai-pill opt"}>
-          {tool.ai === "required" ? "AI · API key" : "Optional AI"}
+          {tool.ai === "required" ? "Pro · AI API" : "Optional Pro AI"}
         </span>
       )}
     </Link>
