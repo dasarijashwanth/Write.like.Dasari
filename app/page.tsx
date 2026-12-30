@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChaosToClarity } from "@/components/ChaosToClarity";
 import { ConvergeShowcase } from "@/components/ConvergeShowcase";
 import { HeroDemo } from "@/components/HeroDemo";
 import { Reviews } from "@/components/Reviews";
@@ -63,6 +64,8 @@ export default function Home() {
           {[0, 1, 2, 3].flatMap((copy) => RIBBON.map((words) => <span key={`${copy}-${words}`}>{words}</span>))}
         </div>
       </div>
+
+      <ChaosToClarity />
 
       <StoryScroll />
 
