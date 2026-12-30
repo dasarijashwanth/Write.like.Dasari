@@ -85,6 +85,58 @@ header nav a:hover,header nav a[aria-current]{background:#ffffff8c}
 .bar b{width:38px;height:36px;display:grid;place-items:center;border-radius:8px;color:#fff;font-size:18px;font-weight:400;transition:background .2s,color .2s}
 .bar b.on{background:var(--hi);color:#3b2420}
 .acts{display:flex;justify-content:space-between;border-top:1px solid #ecd6c6;margin-top:14px;padding-top:12px;font-size:14px;font-weight:600;color:#75574f}
+
+/* Authentic LinkedIn text-only post preview card */
+.post.li-post{background:#fff;color:#191919;border:1px solid #e0dfdc;border-radius:10px;padding:14px 16px 6px;box-shadow:0 2px 10px #00000012;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme="dark"] .post.li-post{background:#1b1f23;color:#ffffffe6;border-color:#38434f;box-shadow:0 8px 24px #00000066}
+.li-who{align-items:flex-start;gap:10px;margin-bottom:10px}
+.li-meta{flex:1;min-width:0;display:grid;gap:1px}
+.li-name-row{display:flex;align-items:baseline;gap:4px;font-size:14px;line-height:1.3}
+.li-name-row b{font-weight:600;color:#191919}
+:root[data-theme="dark"] .li-name-row b{color:#ffffffe6}
+.li-degree{font-size:12px;color:#666}
+:root[data-theme="dark"] .li-degree{color:#9ca8b4}
+.li-who small{font-size:12px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+:root[data-theme="dark"] .li-who small{color:#9ca8b4}
+.li-time{display:flex!important;align-items:center;gap:4px;font-size:12px}
+.li-head-actions{display:flex;align-items:center;gap:8px;flex:none}
+.li-follow{border:0;background:none;color:#0a66c2;font:600 14px system-ui,-apple-system,sans-serif;padding:4px 8px;border-radius:6px;cursor:pointer;white-space:nowrap;transition:background .15s}
+.li-follow:hover{background:#0a66c21a}
+.li-follow.on{color:#666}
+:root[data-theme="dark"] .li-follow{color:#70b5f9}
+:root[data-theme="dark"] .li-follow:hover{background:#70b5f91f}
+:root[data-theme="dark"] .li-follow.on{color:#9ca8b4}
+.li-dots{color:#666;font-size:11px;letter-spacing:1.5px;user-select:none}
+:root[data-theme="dark"] .li-dots{color:#9ca8b4}
+.li-txt{font-size:14px;line-height:1.45;color:#191919;padding-bottom:2px}
+:root[data-theme="dark"] .li-txt{color:#ffffffe6}
+.li-txt u{color:#0a66c2!important;font-weight:600}
+:root[data-theme="dark"] .li-txt u{color:#70b5f9!important}
+.li-more-wrap{display:flex;justify-content:flex-end}
+.li-more{color:#666;font-size:13.5px;font-weight:500;padding:2px 0 8px;min-height:28px}
+.li-more:hover{color:#0a66c2;text-decoration:underline}
+:root[data-theme="dark"] .li-more{color:#9ca8b4}
+:root[data-theme="dark"] .li-more:hover{color:#70b5f9}
+.li-footer{margin-top:4px}
+.li-stats{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0 8px;font-size:12px;color:#666}
+:root[data-theme="dark"] .li-stats{color:#9ca8b4}
+.li-reacts{display:flex;align-items:center}
+.li-reacts span[class^="r-"]{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #fff;margin-right:-4px}
+:root[data-theme="dark"] .li-reacts span[class^="r-"]{border-color:#1b1f23}
+.r-like{background:#0a66c2}
+.r-love{background:#df704d}
+.r-clap{background:#6dae4f}
+.li-stat-num{margin-left:9px;font-size:12px}
+.li-stat-right{font-size:12px}
+.acts.li-acts{margin-top:0;padding:4px 0 2px;border-top:1px solid #e0dfdc;gap:2px}
+:root[data-theme="dark"] .acts.li-acts{border-top-color:#38434f}
+.li-acts button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:6px 4px;border:0;border-radius:6px;background:none;color:#666;font:600 13px system-ui,-apple-system,sans-serif;cursor:pointer;transition:background .15s,color .15s}
+.li-acts button:hover{background:#0000000f;color:#191919}
+.li-acts button.on{color:#0a66c2}
+:root[data-theme="dark"] .li-acts button{color:#b0bac5}
+:root[data-theme="dark"] .li-acts button:hover{background:#ffffff14;color:#fff}
+:root[data-theme="dark"] .li-acts button.on{color:#70b5f9}
+@media(max-width:440px){.li-acts button{font-size:11.5px;gap:4px}.li-follow{font-size:12.5px}}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.stage::before{left:10%}}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:36px}
 .steps a{color:inherit;text-decoration:none;padding:0 20px 0 0;display:grid;gap:10px;align-content:start}

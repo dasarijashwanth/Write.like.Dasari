@@ -311,15 +311,19 @@ export function Studio() {
               <button type="button" aria-pressed={phone} onClick={() => setPhone(true)}>Phone</button>
             </div>
           </div>
-          <div className="post">
+          <div className="post li-post">
             <PostAuthor name={name} headline={headline} />
-            <div className={expanded ? "txt" : "txt cut"}>
+            <div className={expanded ? "txt li-txt" : "txt li-txt cut"}>
               {finalPost
                 ? finalPost.split(/(#[\p{L}\d_]+)/u).map((part, i) => (i % 2 ? <u key={i}>{part}</u> : part))
                 : "Your post appears here"}
             </div>
-            <button type="button" className="more" onClick={() => setExpanded(!expanded)}>{expanded ? "Show less" : "Show more"}</button>
-            <PostActions />
+            <div className="li-more-wrap">
+              <button type="button" className="more li-more" onClick={() => setExpanded(!expanded)}>
+                {expanded ? "…less" : "…more"}
+              </button>
+            </div>
+            <PostActions interactive />
           </div>
           <p className="note gap-top">The fold is approximate. LinkedIn changes it by device.</p>
         </div>

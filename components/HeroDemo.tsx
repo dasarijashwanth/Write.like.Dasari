@@ -60,7 +60,7 @@ export function HeroDemo() {
       <div className="bar" aria-hidden="true">
         {BUTTONS.map((label, i) => <b key={label} className={step === i + 1 ? "on" : ""}>{label}</b>)}
       </div>
-      <div className="post">
+      <div className="post li-post">
         <PostAuthor name="Your name" headline="Your headline, live in the preview" />
         <div className="demo">
           {RAW.map((line, i) => (
