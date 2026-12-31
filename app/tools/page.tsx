@@ -4,7 +4,7 @@ import { ALL_TOOLS, TOOL_CATEGORIES } from "@/lib/tools";
 
 export const metadata: Metadata = {
   title: "Tools",
-  description: "Browse all 20 free LinkedIn tools by category: writing, profile, strategy, visuals, and analytics.",
+  description: "Browse all 21 free LinkedIn tools by category: writing, profile, strategy, visuals, and analytics.",
 };
 
 export default function ToolsPage() {

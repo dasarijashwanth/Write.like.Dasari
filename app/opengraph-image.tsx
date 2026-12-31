@@ -34,7 +34,7 @@ export default function OpenGraphImage() {
             Make your LinkedIn posts worth stopping for
           </div>
           <div style={{ fontSize: "30px", color: "#75574f" }}>
-            20 free tools to write, format, preview, package, and measure in one calm workspace.
+            21 free tools to write, format, preview, package, and measure in one calm workspace.
           </div>
         </div>
 

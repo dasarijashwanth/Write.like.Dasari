@@ -105,6 +105,13 @@ export const ALL_TOOLS: ToolItem[] = [
     category: "writing",
   },
   {
+    href: "/tools/slop-detector",
+    name: "AI slop detector",
+    text: "Spot dashes, clichés, hype hooks, and flat rhythm locally.",
+    art: "Human\ncheck",
+    category: "writing",
+  },
+  {
     href: "/generate/hashtags",
     name: "Hashtag generator",
     text: "Relevant tags, broad to specific.",

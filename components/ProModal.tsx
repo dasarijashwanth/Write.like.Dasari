@@ -43,7 +43,7 @@ export function ProModal({ open, feature = "AI tools", onClose, onTryLocal }: Pr
 
         <h2 id="pro-modal-title">Unlock {feature} with Pro</h2>
         <p className="note">
-          All 13 browser tools stay free forever. AI generation and rewriting use our API credits and require a Pro or Team plan.
+          All 14 browser tools stay free forever. AI generation and rewriting use our API credits and require a Pro or Team plan.
         </p>
 
         <div className="pro-plans">

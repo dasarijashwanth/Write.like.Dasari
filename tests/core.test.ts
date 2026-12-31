@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { cleanPastedText, formatForLinkedIn, getTextStats, LINKEDIN_SPACER, plainText, toggleStyle } from "../lib/unicode.ts";
 import { applyMyStyle, DEFAULT_MY_STYLE } from "../lib/myStyle.ts";
+import { analyzeSlop, quickHumanize } from "../lib/slopDetector.ts";
 
 describe("formatForLinkedIn", () => {
   it("normalizes CRLF and replaces interior blank lines with Braille spacer", () => {
@@ -73,5 +74,23 @@ describe("applyMyStyle", () => {
     assert.ok(result.includes("Dasari\nFollow for notes."));
     assert.equal((result.match(/#AI/gi) ?? []).length, 1);
     assert.ok(result.includes("#Design"));
+  });
+});
+
+describe("slopDetector", () => {
+  it("flags dashes, buzzwords, and canned phrases accurately", () => {
+    const slop = "In today's fast-paced world, let's dive in \u2014 unlock seamless synergy with a game-changer! 🚀🔥✨";
+    const report = analyzeSlop(slop);
+    assert.ok(report.slopScore >= 40);
+    assert.ok(report.findings.some((f) => f.id === "dashes"));
+    assert.ok(report.findings.some((f) => f.id === "words"));
+    assert.ok(report.findings.some((f) => f.id === "phrases"));
+  });
+
+  it("gives clean human writing a high human score and strips dashes on cleanup", () => {
+    const human = "We cut our Monday call from 60 minutes to 20. Everyone writes three lines on Friday.";
+    assert.ok(analyzeSlop(human).humanScore >= 85);
+    const cleaned = quickHumanize("One \u2014 two -- three\u200B");
+    assert.equal(cleaned, "One, two, three");
   });
 });

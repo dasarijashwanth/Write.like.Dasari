@@ -58,7 +58,7 @@ const ACTS: Act[] = [
     eyebrow: "Package",
     headline: "Built for the feed.",
     sub: "Preview the mobile fold, export 4:5 carousel PDFs, build 1584 × 396 banners, and verify every image locally.",
-    ctaLabel: "Explore all 20 tools",
+    ctaLabel: "Explore all 21 tools",
     ctaHref: "/tools",
     cardLabel: "Export ready",
     cardTitle: "1080 × 1350 · 1584 × 396",
