@@ -1,8 +1,8 @@
 # WriteLikeDasari
 
-Free, local-first LinkedIn writing, formatting, carousel, banner, AI slop detector, and analytics tools built with **Next.js (App Router)**, **React**, and **TypeScript**.
+**Live site:** [https://write-like-dasari.vercel.app](https://write-like-dasari.vercel.app)
 
-**Live site:** https://write-like-dasari.vercel.app
+Free, local-first LinkedIn writing, formatting, carousel, banner, AI slop detector, video, and analytics tools built with **Next.js (App Router)**, **React**, and **TypeScript**.
 
 ## Highlights
 
