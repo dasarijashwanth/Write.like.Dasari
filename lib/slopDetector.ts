@@ -265,7 +265,7 @@ export function analyzeSlop(raw: string): SlopReport {
         ? "Mostly natural with a few telltale words or dashes worth trimming."
         : slopScore <= 68
           ? "Several classic AI patterns popped up. Trim the flagged lines and add one real detail only you know."
-          : "This reads heavily templated. Hit Quick clean first, then rewrite the opener and lesson in plain words.";
+          : "This reads heavily templated. Hit Humanize draft first, then add one real detail only you know.";
 
   return {
     slopScore,
@@ -291,4 +291,227 @@ export function quickHumanize(raw: string): string {
     .replace(/[ \t]+$/gm, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+export interface HumanizeResult {
+  text: string;
+  changes: string[];
+  beforeScore: number;
+  afterScore: number;
+}
+
+function matchCase(source: string, replacement: string): string {
+  if (!replacement) return replacement;
+  if (source === source.toUpperCase() && source !== source.toLowerCase()) {
+    return replacement.toUpperCase();
+  }
+  if (source[0] === source[0].toUpperCase() && source[0] !== source[0].toLowerCase()) {
+    return replacement.charAt(0).toUpperCase() + replacement.slice(1);
+  }
+  return replacement;
+}
+
+const PHRASE_REWRITES: [RegExp, string][] = [
+  [/\bin today['’]s (?:fast[- ]paced |ever[- ]evolving )?world,?[ \t]*/gi, ""],
+  [/\bin a world where[ \t]+/gi, "when "],
+  [/\bimagine a world where[ \t]+/gi, "picture when "],
+  [/\blet['’]s dive (?:right )?in(?:\s+to|to)?[ \t]+/gi, "let's look at "],
+  [/\blet['’]s dive in[,.!:\t ]*/gi, ""],
+  [/\ba deep dive into[ \t]+/gi, "a closer look at "],
+  [/\bdeep dive\b/gi, "closer look"],
+  [/\bdive deep into[ \t]+/gi, "look closely at "],
+  [/\bdive deep\b/gi, "look closely"],
+  [/\bhere['’]s the thing[:.,]?[ \t]*/gi, ""],
+  [/\blet that sink in[.!]*[ \t]*/gi, ""],
+  [/\bread that again[.!]*[ \t]*/gi, ""],
+  [/\bthis changed everything\b/gi, "that made a real difference"],
+  [/\bat the end of the day,?[ \t]*/gi, ""],
+  [/\bneedless to say,?[ \t]*/gi, ""],
+  [/\bthat being said,?[ \t]*/gi, "still, "],
+  [/\bmoving forward means\b/gi, "going ahead, that means"],
+  [/\bmoving forward,?[ \t]*/gi, "next, "],
+  [/\bdouble down on\b/gi, "focus on"],
+  [/\bmove the needle\b/gi, "make a difference"],
+  [/\bno fluff\b/gi, "plain facts"],
+  [/\blevel up\b/gi, "improve"],
+  [/\bmost people don['’]t realize (?:how |that )?/gi, "many teams miss how "],
+  [/\bthe secret\?[ \t]*/gi, ""],
+  [/\bplot twist[:!]?[ \t]*/gi, ""],
+  [/(?:^|[ \t]+)agree\?[ \t]*/gim, ""],
+  [/(?:^|[ \t]+)thoughts\?[ \t]*/gim, ""],
+];
+
+const WORD_REWRITES: [RegExp, string][] = [
+  [/\bdelv(?:e|es|ed|ing) into\b/gi, "look at"],
+  [/\bdelv(?:e|es|ed|ing)\b/gi, "dig"],
+  [/\btapestr(?:y|ies)\b/gi, "mix"],
+  [/\btestament\b/gi, "proof"],
+  [/\belevat(?:e|es|ed|ing)\b/gi, "improve"],
+  [/\bunleash(?:es|ed|ing)?\b/gi, "bring out"],
+  [/\bunlocking\b/gi, "finding"],
+  [/\bunlock(?:s|ed)?\b/gi, "open up"],
+  [/\bgame[- ]changers?\b/gi, "big help"],
+  [/\btransformative\b/gi, "useful"],
+  [/\bstreamlin(?:e|es|ed|ing)\b/gi, "simplify"],
+  [/\bsynerg(?:y|ies)\b/gi, "teamwork"],
+  [/\bseamless(?:ly)?\b/gi, "smooth"],
+  [/\bpivotal\b/gi, "key"],
+  [/\bparamount\b/gi, "important"],
+  [/\brealm\b/gi, "area"],
+  [/\bembark(?:s|ed|ing)?\b/gi, "start"],
+  [/\bfoster(?:s|ed|ing)?\b/gi, "build"],
+  [/\bunderscor(?:e|es|ed|ing)\b/gi, "show"],
+  [/\bever[- ]evolving\b/gi, "changing"],
+  [/\bfast[- ]paced\b/gi, "busy"],
+  [/\bcutting[- ]edge\b/gi, "modern"],
+  [/\bgroundbreaking\b/gi, "new"],
+  [/\bholistic\b/gi, "full"],
+  [/\bempower(?:s|ed|ing)?\b/gi, "help"],
+  [/\bsupercharg(?:e|es|ed|ing)\b/gi, "speed up"],
+  [/\brevolutioniz(?:e|es|ed|ing)\b/gi, "change"],
+  [/\bbeacon\b/gi, "guide"],
+  [/\bmultifaceted\b/gi, "layered"],
+  [/\butiliz(?:e|es|ed|ing)\b/gi, "use"],
+  [/\brobust\b/gi, "solid"],
+  [/\bleverag(?:e|es|ed|ing)\b/gi, "use"],
+  [/\bparadigms?\b/gi, "approach"],
+];
+
+/**
+ * Full local, rule-based humanizer that rewrites flagged AI slop patterns
+ * (dashes, buzzwords, template hooks, contrast formulas, hype emojis, excess tags/styles)
+ * so the draft reads plainly and scores much lower with zero API key needed.
+ */
+export function humanizeDraft(raw: string): HumanizeResult {
+  const before = analyzeSlop(raw);
+  if (!raw.trim()) {
+    return { text: "", changes: [], beforeScore: 0, afterScore: 0 };
+  }
+
+  let text = raw
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u2800\u200B\u200C\u200D\uFEFF]/g, "")
+    .replace(/\u00A0/g, " ");
+  const changes: string[] = [];
+
+  // 1. Plain Unicode if heavily over-styled
+  const letterCount = (plainText(text).match(/[a-z\d]/gi) ?? []).length || 1;
+  if (countStyled(text) / letterCount >= 0.3) {
+    text = plainText(text);
+    changes.push("Normalized heavy styled Unicode");
+  }
+
+  // 2. Replace em, en, and double dashes with clean punctuation
+  const dashHits = (text.match(/[\u2014\u2013]|--/g) ?? []).length;
+  if (dashHits > 0) {
+    text = text.replace(/\s*(?:[\u2014\u2013]|--)\s*/g, ", ");
+    changes.push(`Removed ${dashHits} ${dashHits === 1 ? "dash" : "dashes"}`);
+  }
+
+  // 3. Break "not just X, it's Y" contrast clichés
+  let contrastFixes = 0;
+  text = text.replace(
+    /\bit['’]s not (?:just |only )?about ([^.,;\n]+?),\s*it['’]s about ([^.,;\n]+)/gi,
+    (_m, a: string, b: string) => {
+      contrastFixes += 1;
+      return `it's about ${b.trim()} rather than ${a.trim()}`;
+    },
+  );
+  text = text.replace(
+    /\bnot just ([^.,;\n]+?),?\s+but (?:also )?([^.,;\n]+)/gi,
+    (_m, a: string, b: string) => {
+      contrastFixes += 1;
+      return `both ${a.trim()} and ${b.trim()}`;
+    },
+  );
+  text = text.replace(
+    /\bisn['’]t ([^.,;\n]+?)[.,]\s*it['’]s ([^.,;\n]+)/gi,
+    (_m, a: string, b: string) => {
+      contrastFixes += 1;
+      return `is ${b.trim()}, over ${a.trim()}`;
+    },
+  );
+  if (contrastFixes > 0) {
+    changes.push(`Softened ${contrastFixes} contrast ${contrastFixes === 1 ? "formula" : "formulas"}`);
+  }
+
+  // 4. Cut template phrases and fake hooks
+  let phraseFixes = 0;
+  for (const [pattern, replacement] of PHRASE_REWRITES) {
+    text = text.replace(pattern, (match) => {
+      phraseFixes += 1;
+      if (!replacement) return "";
+      const lead = match.match(/^\s*/)?.[0] ?? "";
+      return lead + matchCase(match.trimStart(), replacement);
+    });
+  }
+  if (phraseFixes > 0) {
+    changes.push(`Trimmed ${phraseFixes} canned ${phraseFixes === 1 ? "phrase" : "phrases"}`);
+  }
+
+  // 5. Swap AI buzzwords for plain human equivalents
+  let wordFixes = 0;
+  for (const [pattern, replacement] of WORD_REWRITES) {
+    text = text.replace(pattern, (match) => {
+      wordFixes += 1;
+      return matchCase(match, replacement);
+    });
+  }
+  if (wordFixes > 0) {
+    changes.push(`Simplified ${wordFixes} AI ${wordFixes === 1 ? "buzzword" : "buzzwords"}`);
+  }
+
+  // 6. Remove hype emoji clutter when there are 3 or more
+  let emojiTotal = 0;
+  for (const emoji of HYPE_EMOJIS) {
+    emojiTotal += text.split(emoji).length - 1;
+  }
+  if (emojiTotal >= 3) {
+    for (const emoji of HYPE_EMOJIS) {
+      text = text.split(emoji).join("");
+    }
+    changes.push(`Cleared ${emojiTotal} hype emojis`);
+  }
+
+  // 7. Trim excessive hashtags to the first 5
+  const tags = text.match(/#[\p{L}\d_]+/gu) ?? [];
+  if (tags.length >= 6) {
+    let seen = 0;
+    const keepSet = new Set<string>();
+    text = text.replace(/#[\p{L}\d_]+/gu, (tag) => {
+      const lower = tag.toLowerCase();
+      if (keepSet.has(lower)) return "";
+      seen += 1;
+      if (seen <= 5) {
+        keepSet.add(lower);
+        return tag;
+      }
+      return "";
+    });
+    changes.push(`Trimmed hashtags from ${tags.length} to 5`);
+  }
+
+  // 8. Tidy punctuation, capitalization, and blank lines while keeping paragraph breaks
+  text = text
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\s+([.,!?;:])/g, "$1")
+    .replace(/,\s*([.!?])/g, "$1")
+    .replace(/,\s*,+/g, ",")
+    .replace(/\.{2,}/g, ".")
+    .replace(/^[,. \t]+$/gm, "")
+    .replace(/^[,.\t ]+/gm, "")
+    .replace(/[ \t]+$/gm, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
+  // Capitalize start of each line and sentence after stripping opener fillers
+  text = text.replace(/(^|\n|[.!?]\s+)([a-z])/g, (_m, prefix: string, ch: string) => prefix + ch.toUpperCase());
+
+  const after = analyzeSlop(text);
+  return {
+    text,
+    changes,
+    beforeScore: before.slopScore,
+    afterScore: after.slopScore,
+  };
 }

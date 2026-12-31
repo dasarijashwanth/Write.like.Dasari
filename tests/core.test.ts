@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { cleanPastedText, formatForLinkedIn, getTextStats, LINKEDIN_SPACER, plainText, toggleStyle } from "../lib/unicode.ts";
 import { applyMyStyle, DEFAULT_MY_STYLE } from "../lib/myStyle.ts";
-import { analyzeSlop, quickHumanize } from "../lib/slopDetector.ts";
+import { analyzeSlop, humanizeDraft, quickHumanize } from "../lib/slopDetector.ts";
 import { generateHashtags } from "../lib/hashtags.ts";
 
 describe("formatForLinkedIn", () => {
@@ -93,6 +93,24 @@ describe("slopDetector", () => {
     assert.ok(analyzeSlop(human).humanScore >= 85);
     const cleaned = quickHumanize("One \u2014 two -- three\u200B");
     assert.equal(cleaned, "One, two, three");
+  });
+
+  it("humanizes heavy AI slop and sharply lowers the slop score", () => {
+    const slop = `In today's fast-paced world, let's dive in to a game-changer that will elevate your workflow \u2014 it's not just about working harder, it's about unlocking seamless synergy. 🚀🔥✨
+
+Here's the thing: most people don't realize how transformative it is to leverage robust frameworks \u2014 let that sink in.
+
+At the end of the day, moving forward means we need to double down on holistic strategies and empower teams to supercharge results. Read that again. 💡👇
+
+Agree? Thoughts?
+
+#AI #Leadership #Synergy #Growth #Mindset #Innovation #Productivity`;
+    const res = humanizeDraft(slop);
+    assert.ok(res.beforeScore >= 80);
+    assert.ok(res.afterScore <= 15, `Expected slop score <= 15, got ${res.afterScore}: ${res.text}`);
+    assert.ok(res.changes.length >= 4);
+    assert.equal(/[\u2014\u2013]|--/.test(res.text), false);
+    assert.ok(!/let that sink in|read that again|agree\?/i.test(res.text));
   });
 });
 

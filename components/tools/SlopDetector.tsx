@@ -1,7 +1,8 @@
 "use client";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CopyButton } from "@/components/CopyButton";
-import { analyzeSlop, quickHumanize } from "@/lib/slopDetector";
+import { analyzeSlop, humanizeDraft, quickHumanize } from "@/lib/slopDetector";
 import { sendToStudio, useStored } from "@/lib/useStored";
 
 const SLOP_SAMPLE = `In today's fast-paced world, let's dive in to a game-changer that will elevate your workflow \u2014 it's not just about working harder, it's about unlocking seamless synergy. 🚀🔥✨
@@ -29,10 +30,53 @@ What meeting would your team happily drop tomorrow?
 export function SlopDetector() {
   const router = useRouter();
   const [text, setText] = useStored("wld-slop-text", SLOP_SAMPLE);
+  const [previous, setPrevious] = useState<string | null>(null);
+  const [status, setStatus] = useState<{ summary: string; changes: string[] } | null>(null);
   const report = analyzeSlop(text);
 
+  function runHumanize() {
+    if (!text.trim()) return;
+    const res = humanizeDraft(text);
+    if (res.text === text && res.changes.length === 0) {
+      setStatus({
+        summary: `Already clean (slop score ${res.afterScore}/100).`,
+        changes: [],
+      });
+      return;
+    }
+    setPrevious(text);
+    setText(res.text);
+    const delta = res.beforeScore - res.afterScore;
+    setStatus({
+      summary:
+        delta > 0
+          ? `Humanized: slop score dropped ${res.beforeScore} → ${res.afterScore} (-${delta} points).`
+          : `Cleaned draft (slop score ${res.afterScore}/100).`,
+      changes: res.changes,
+    });
+  }
+
   function cleanDraft() {
-    setText(quickHumanize(text));
+    setPrevious(text);
+    const cleaned = quickHumanize(text);
+    setText(cleaned);
+    setStatus({
+      summary: "Removed dashes, invisible watermarks, and extra spacing.",
+      changes: [],
+    });
+  }
+
+  function undoHumanize() {
+    if (previous === null) return;
+    setText(previous);
+    setPrevious(null);
+    setStatus(null);
+  }
+
+  function loadSample(sample: string) {
+    setPrevious(null);
+    setStatus(null);
+    setText(sample);
   }
 
   function openInStudio() {
@@ -46,15 +90,15 @@ export function SlopDetector() {
         <div className="gen-form">
           <h1>AI slop detector</h1>
           <p>
-            Paste any LinkedIn draft to spot em dashes, AI clichés, hype hooks, emoji spam, and flat sentence rhythm. Runs 100% locally with zero API key needed.
+            Paste any LinkedIn draft to spot em dashes, AI clichés, hype hooks, emoji spam, and flat sentence rhythm. Hit <strong>Humanize draft</strong> to rewrite flagged lines and drop the score locally with zero API key needed.
           </p>
 
           <div className="stack">
             <div className="row">
-              <button type="button" className="btn line mini-btn" onClick={() => setText(SLOP_SAMPLE)}>
+              <button type="button" className="btn line mini-btn" onClick={() => loadSample(SLOP_SAMPLE)}>
                 Try AI slop sample
               </button>
-              <button type="button" className="btn line mini-btn" onClick={() => setText(HUMAN_SAMPLE)}>
+              <button type="button" className="btn line mini-btn" onClick={() => loadSample(HUMAN_SAMPLE)}>
                 Try human sample
               </button>
             </div>
@@ -64,20 +108,44 @@ export function SlopDetector() {
               <textarea
                 rows={11}
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  setStatus(null);
+                }}
                 placeholder="Paste your LinkedIn post here to scan..."
               />
             </label>
 
             <div className="row">
-              <button type="button" className="btn" onClick={cleanDraft}>
-                Quick clean dashes &amp; watermarks
+              <button type="button" className="btn" onClick={runHumanize}>
+                Humanize draft
               </button>
+              <button type="button" className="btn line" onClick={cleanDraft}>
+                Dashes only
+              </button>
+              {previous !== null && (
+                <button type="button" className="btn line mini-btn" onClick={undoHumanize}>
+                  Undo
+                </button>
+              )}
               <CopyButton text={text} label="Copy draft" linkedInSpacing />
               <button type="button" className="btn line" onClick={openInStudio}>
                 Open in Studio
               </button>
             </div>
+
+            {status && (
+              <div className="panel-soft" role="status">
+                <b>{status.summary}</b>
+                {status.changes.length > 0 && (
+                  <div className="pill-row" style={{ marginTop: "8px" }}>
+                    {status.changes.map((c) => (
+                      <span key={c} className="slop-chip">{c}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -146,8 +214,8 @@ export function SlopDetector() {
       <section className="band faq">
         <h2>How the AI slop detector works</h2>
         <details open>
-          <summary>Does this use AI or send my draft to a server?</summary>
-          <p>No. Every check runs locally in your browser using pattern matching and sentence-length statistics. Nothing is uploaded and no API key is needed.</p>
+          <summary>Does Humanize require Pro or an API key?</summary>
+          <p>No. Both the scanner and the built-in Humanize button run 100% locally in your browser using deterministic plain-English rewrites. Nothing is uploaded.</p>
         </details>
         <details>
           <summary>What makes a LinkedIn post feel written by AI?</summary>
