@@ -562,12 +562,13 @@ footer .logo:hover span{transform:none}
 .draft-open{border:0;background:none;padding:0;text-align:left;cursor:pointer;color:var(--ink);display:grid;gap:2px;flex:1;min-width:140px}
 .draft-open:hover b{color:var(--blue)}
 .draft-select{width:auto;min-height:36px;padding:4px 10px;font-size:13.5px}
-.legal-page{width:100%}
-.legal-body{display:grid;gap:14px;margin-top:24px;max-width:780px}
+.legal-page{width:100%;display:grid;justify-items:center}
+.legal-page>h1,.legal-page>.lead{text-align:center;max-width:760px}
+.legal-body{display:grid;gap:14px;margin-top:24px;width:100%;max-width:860px}
 .legal-body p{max-width:none}
 .legal-body h2{font-size:28px;margin-top:12px}
 .legal-body h3{font-size:19px;margin-top:6px}
-.legal-divider{border:0;border-top:1.5px solid var(--line);margin:36px 0 12px;max-width:780px}
+.legal-divider{border:0;border-top:1.5px solid var(--line);margin:36px 0 12px;width:100%;max-width:860px}
 .legal-body code{background:var(--soft);padding:2px 6px;border-radius:6px;font-size:.92em}
 
 /* Hook swipe library */
