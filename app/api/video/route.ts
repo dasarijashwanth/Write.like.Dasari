@@ -33,6 +33,13 @@ function extractMeta(html: string, key: string): string | null {
   return hit ? unescapeHtml(hit.trim()) : null;
 }
 
+function isDirectLicdnVideo(url: URL): boolean {
+  return (
+    url.hostname.endsWith(".licdn.com") &&
+    (/\.mp4(\?|$)/i.test(url.pathname + url.search) || /\/playlist\/vid\//i.test(url.pathname))
+  );
+}
+
 function extractVideoUrl(html: string): string | null {
   const og =
     extractMeta(html, "og:video:secure_url") ??
@@ -40,12 +47,40 @@ function extractVideoUrl(html: string): string | null {
     extractMeta(html, "og:video");
   if (og && /^https:\/\//i.test(og)) return og;
 
-  // Check public JSON-LD VideoObject contentUrl if present
-  const jsonLd = html.match(/"contentUrl"\s*:\s*"(https:[^"]+\.mp4[^"]*)"/i)?.[1];
-  if (jsonLd) return unescapeHtml(jsonLd.replace(/\\\//g, "/"));
+  // Check public <video data-sources="..."> attribute (common on public LinkedIn video posts)
+  const dataSourcesRaw = html.match(/data-sources=["']([^"']+)["']/i)?.[1];
+  if (dataSourcesRaw) {
+    try {
+      const parsed = JSON.parse(unescapeHtml(dataSourcesRaw)) as { src?: unknown; type?: unknown }[];
+      if (Array.isArray(parsed)) {
+        const mp4 = parsed.find(
+          (item) =>
+            typeof item?.src === "string" &&
+            /^https:\/\//i.test(item.src) &&
+            (item.type === "video/mp4" || /mp4/i.test(String(item.src))),
+        );
+        const pick = (mp4?.src ?? parsed.find((item) => typeof item?.src === "string")?.src) as string | undefined;
+        if (pick && /^https:\/\//i.test(pick)) return unescapeHtml(pick);
+      }
+    } catch {
+      // Ignore malformed JSON attribute and fall through to metadata regexes.
+    }
+  }
 
-  // Check direct public licdn mp4 URL embedded in public metadata
-  const direct = html.match(/https:\/\/[a-z0-9.-]*licdn\.com\/[^"'\s<>]+\.mp4[^"'\s<>]*/i)?.[0];
+  // Check public <video src="..."> tag
+  const videoTag = html.match(/<video[^>]+src=["'](https:\/\/[^"']+)["']/i)?.[1];
+  if (videoTag) return unescapeHtml(videoTag);
+
+  // Check public JSON-LD VideoObject contentUrl (with or without .mp4 extension)
+  const jsonLd = html.match(/"contentUrl"\s*:\s*"(https:[^"]+)"/i)?.[1];
+  if (jsonLd && /(?:licdn\.com\/playlist\/vid|\.mp4|mp4-)/i.test(jsonLd)) {
+    return unescapeHtml(jsonLd.replace(/\\\//g, "/"));
+  }
+
+  // Check direct public licdn video URL embedded in public metadata
+  const direct = html.match(
+    /https:\/\/[a-z0-9.-]*licdn\.com\/(?:playlist\/vid\/[^"'\s<>\\]+|[^"'\s<>\\]+\.mp4[^"'\s<>\\]*)/i,
+  )?.[0];
   if (direct) return unescapeHtml(direct.replace(/\\\//g, "/"));
 
   return null;
@@ -83,8 +118,8 @@ export async function POST(request: Request) {
     );
   }
 
-  // If the user pasted a direct public CDN mp4 link, return it directly.
-  if (parsed.hostname.endsWith(".licdn.com") && /\.mp4(\?|$)/i.test(parsed.pathname + parsed.search)) {
+  // If the user pasted a direct public CDN video link, return it directly.
+  if (isDirectLicdnVideo(parsed)) {
     return NextResponse.json({
       videoUrl: parsed.toString(),
       title: "Direct LinkedIn video",
