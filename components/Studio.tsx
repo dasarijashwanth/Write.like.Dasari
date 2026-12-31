@@ -305,7 +305,7 @@ export function Studio() {
         </div>
 
         {draftsOpen && (
-          <div className="style-drawer">
+          <div className="style-drawer" data-lenis-prevent>
             <div className="row spread">
               <b>Saved drafts ({drafts.length})</b>
               <div className="row">
@@ -357,7 +357,7 @@ export function Studio() {
         )}
 
         {styleOpen && (
-          <div className="style-drawer">
+          <div className="style-drawer" data-lenis-prevent>
             <div className="two-col">
               <label>
                 Hook line style
@@ -443,6 +443,7 @@ export function Studio() {
           {picker && (
             <div
               className="picker-panel"
+              data-lenis-prevent
               role="region"
               aria-label={picker === "symbols" ? "Symbols picker" : "Emoji picker"}
               onMouseDown={(event) => event.preventDefault()}
@@ -471,7 +472,16 @@ export function Studio() {
               ))}
             </div>
           )}
-          <textarea ref={box} className="ta" aria-label="Post text" value={text} readOnly={busy} onChange={onType} onKeyDown={onKeyDown} />
+          <textarea
+            ref={box}
+            className="ta"
+            data-lenis-prevent
+            aria-label="Post text"
+            value={text}
+            readOnly={busy}
+            onChange={onType}
+            onKeyDown={onKeyDown}
+          />
           <div className={stats.linkedInChars > LIMIT ? "meter over" : "meter"}>
             <i style={{ width: `${Math.min(100, (stats.linkedInChars / LIMIT) * 100)}%` }} />
           </div>

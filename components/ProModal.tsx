@@ -27,6 +27,7 @@ export function ProModal({ open, feature = "AI tools", onClose, onTryLocal }: Pr
     <dialog
       ref={ref}
       className="pro-modal"
+      data-lenis-prevent
       aria-labelledby="pro-modal-title"
       onCancel={onClose}
       onClick={(e) => {

@@ -129,7 +129,7 @@ export function CommandPalette() {
           <button type="button" className="cmd-esc" onClick={() => setOpen(false)}>Esc</button>
         </div>
 
-        <div className="cmd-list" role="listbox">
+        <div className="cmd-list" data-lenis-prevent role="listbox">
           {filtered.length === 0 ? (
             <p className="note cmd-empty">No tools match “{query}”.</p>
           ) : (
