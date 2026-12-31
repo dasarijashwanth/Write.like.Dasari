@@ -105,4 +105,27 @@ describe("generateHashtags", () => {
     assert.ok(res.keywords.includes("dashboard"));
     assert.ok(res.all.every((tag) => tag.startsWith("#")));
   });
+
+  it("avoids prepositions, verbs, adjectives, contractions, and smashed bigrams", () => {
+    const wrappedPost = `What's your word of the year?
+Happy commenting and cheering on everyone's reactions!
+Big surprise in my LinkedIn wrapped. Thank you for reading my posts. Swipe to see the data.`;
+    const res = generateHashtags(wrappedPost);
+    assert.equal(res.all.length, 20);
+    const lower = new Set(res.all.map((t) => t.toLowerCase()));
+    const banned = [
+      "#of", "#word", "#wordof", "#happy", "#ofhappy", "#happycommenting",
+      "#commenting", "#reactions", "#surprise", "#cheering", "#wrapped",
+      "#reading", "#posts", "#thank", "#swipe", "#whats",
+    ];
+    for (const bad of banned) {
+      assert.equal(lower.has(bad), false, `Unexpected junk hashtag: ${bad}`);
+    }
+    assert.ok(lower.has("#yearinreview"));
+    assert.ok(lower.has("#linkedincommunity") || lower.has("#linkedin"));
+    assert.ok(lower.has("#dataanalytics"));
+    assert.equal(res.keywords.includes("of"), false);
+    assert.equal(res.keywords.includes("happy"), false);
+    assert.equal(res.keywords.includes("whats"), false);
+  });
 });
