@@ -161,7 +161,7 @@ details p{margin-top:8px;color:var(--mute)}
 .cta{background:var(--hi);color:var(--night);display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:center}
 footer{background:var(--night);color:#fff;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
 footer a{color:#fff;padding:8px 0}
-footer p{color:#dcc3b5;font-size:14px;width:100%;max-width:none}
+footer p{color:#dcc3b5;font-size:14px;width:100%;max-width:none;text-align:center;margin-top:6px}
 .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:32px}
 .tools a{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);text-decoration:none;border-radius:16px;overflow:hidden;transition:transform .25s,box-shadow .25s}
 .on-white .tools a{background:var(--soft)}
