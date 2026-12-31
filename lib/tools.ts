@@ -221,9 +221,9 @@ export const ALL_TOOLS: ToolItem[] = [
   },
   {
     href: "/video",
-    name: "Video downloader",
-    text: "Coming later, for clips you have the rights to.",
-    art: "↓ mp4",
+    name: "Video tool",
+    text: "Public metadata lookup plus offline thumbnail frame grabber.",
+    art: "↓ mp4\n+ frame",
     category: "visuals",
     featured: true,
   },
