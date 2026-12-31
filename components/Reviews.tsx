@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useStored } from "@/lib/useStored";
 
@@ -13,46 +13,11 @@ interface Review {
   sample?: boolean;
 }
 
-const SAMPLE_REVIEWS: Review[] = [
-  {
-    id: "sample-1",
-    name: "Priya N.",
-    role: "Product Manager",
-    rating: 5,
-    comment: "The mobile fold preview saved me from burying my hook under the 'see more' cut. Everything feels fast and uncluttered.",
-    date: "Sample preview",
-    sample: true,
-  },
-  {
-    id: "sample-2",
-    name: "Marcus T.",
-    role: "Software Engineer",
-    rating: 5,
-    comment: "Love having the banner maker, image size checker, and carousel export in one place without signing up for another account.",
-    date: "Sample preview",
-    sample: true,
-  },
-  {
-    id: "sample-3",
-    name: "Hannah K.",
-    role: "Design Lead",
-    rating: 4,
-    comment: "The personal brand assessment and 7-day starter kit made it easy to finally tighten my headline and About section.",
-    date: "Sample preview",
-    sample: true,
-  },
-  {
-    id: "sample-4",
-    name: "Devon R.",
-    role: "Recruiter",
-    rating: 5,
-    comment: "The hiring post audit caught two things we kept leaving out: salary range and a cleaner call to action.",
-    date: "Sample preview",
-    sample: true,
-  },
-];
-
 const MAX_STARS = 5;
+
+function isSampleReview(review: Review): boolean {
+  return Boolean(review.sample) || review.id.startsWith("sample-");
+}
 
 function Stars({ value }: { value: number }) {
   return (
@@ -65,12 +30,22 @@ function Stars({ value }: { value: number }) {
 }
 
 export function Reviews() {
-  const [reviews, setReviews] = useStored<Review[]>("wld-reviews-v2", SAMPLE_REVIEWS);
+  const [reviews, setReviews, ready] = useStored<Review[]>("wld-reviews-v2", []);
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [notice, setNotice] = useState("");
+
+  // Remove any legacy sample placeholder entries saved in older visits while keeping real submissions.
+  useEffect(() => {
+    if (!ready) return;
+    if (reviews.some(isSampleReview)) {
+      setReviews((cur) => cur.filter((r) => !isSampleReview(r)));
+    }
+  }, [ready, reviews, setReviews]);
+
+  const visibleReviews = reviews.filter((r) => !isSampleReview(r));
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -87,7 +62,7 @@ export function Reviews() {
       date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
     };
 
-    setReviews((cur) => [entry, ...cur]);
+    setReviews((cur) => [entry, ...cur.filter((r) => !isSampleReview(r))]);
     setName("");
     setRole("");
     setRating(5);
@@ -96,11 +71,11 @@ export function Reviews() {
   }
 
   function remove(id: string) {
-    setReviews((cur) => cur.filter((r) => r.id !== id));
+    setReviews((cur) => cur.filter((r) => r.id !== id && !isSampleReview(r)));
   }
 
-  const avg = reviews.length
-    ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
+  const avg = visibleReviews.length
+    ? (visibleReviews.reduce((sum, r) => sum + r.rating, 0) / visibleReviews.length).toFixed(1)
     : null;
 
   return (
@@ -109,13 +84,13 @@ export function Reviews() {
         <div>
           <h2>Reader reviews & feedback</h2>
           <p className="note gap-top">
-            Includes sample placeholder reviews for preview. Replace them with real user feedback once launched. New submissions save locally in this browser.
+            No login needed. Reviews you add are saved locally in this browser.
           </p>
         </div>
         {avg && (
           <div className="score-pill">
             <strong>{avg}</strong>
-            <span>/ 5 ({reviews.length})</span>
+            <span>/ 5 ({visibleReviews.length})</span>
           </div>
         )}
       </div>
@@ -179,20 +154,17 @@ export function Reviews() {
         </form>
 
         <div className="review-list">
-          {reviews.length === 0 ? (
+          {visibleReviews.length === 0 ? (
             <div className="review-empty">
               <h3>No reviews yet</h3>
-              <p className="note">Share feedback using the form to add one here.</p>
+              <p className="note">Be the first to share feedback using the form.</p>
             </div>
           ) : (
-            reviews.map((review) => (
+            visibleReviews.map((review) => (
               <article key={review.id} className="review-card">
                 <div className="row spread">
                   <Stars value={review.rating} />
-                  <div className="row">
-                    {review.sample && <span className="tag">Sample</span>}
-                    <span className="note">{review.date}</span>
-                  </div>
+                  <span className="note">{review.date}</span>
                 </div>
                 <p>{review.comment}</p>
                 <div className="row spread">

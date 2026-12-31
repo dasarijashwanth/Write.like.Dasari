@@ -12,7 +12,6 @@ const REVEAL_SELECTOR = [
   ".review-form",
   ".kit-card",
   ".quiz-card",
-  ".industry-card",
   ".audit-list li",
   ".stat-card",
   ".banner-swatch",

@@ -11,7 +11,7 @@ Free, local-first LinkedIn writing, formatting, carousel, banner, AI slop detect
 - **My style signature format:** Save your hook style, bullet symbol, sign-off, default hashtags, and AI voice note once, then toggle the **Use My style** checkbox in Studio and Generators.
 - **Apple-style scrollytelling & Lenis smooth scrolling:** Inertial scrolling across every page, full-bleed pinned keynote acts, interactive Chaos → Clarity unscrambling draft, converging tool showcase, and scroll-linked card reveals (with `prefers-reduced-motion` support).
 - **Live post studio** with Unicode formatting, mobile/desktop fold preview, and readability warnings
-- **Privacy-first client tools:** Image dimension checks, 1584 × 396 banner PNG export, carousel PDF export, quizzes, checklists, and drafts run right in your browser.
+- **Privacy-first client tools:** Image dimension checks, 1584 × 396 banner PNG export, carousel PDF export, brand assessment, checklists, and drafts run right in your browser.
 - **Reader reviews & FAQ:** Honest local feedback box and practical answers on LinkedIn formatting, privacy, dimensions, and AI setup.
 - **Optional AI drafting** via a single server route (`app/api/ai/route.ts`) using Anthropic's API
 
@@ -41,7 +41,7 @@ Filter these directly inside `/tools` using the **AI (API key)** and **No API ke
 | Hook generator | `/generate/hooks` | Generate six opening lines from different angles |
 | Hook swipe library | `/tools/hooks-library` | Search 52 proven opening-line templates with zero API key |
 | AI slop detector | `/tools/slop-detector` | Spot dashes, clichés, hype hooks, emoji spam, and flat rhythm locally |
-| Hashtag generator | `/generate/hashtags` | Free local keyword extraction for broad, niche, and specific tags |
+| Hashtag generator | `/generate/hashtags` | Free topic-based generator returning 20 hashtags in one box |
 | Character counter | `/counter` | Compare character counts against every LinkedIn limit side by side |
 
 ### Profile & branding
@@ -125,6 +125,6 @@ npm run start      # Serve production build
 
 - **Reviews storage:** Submitted reader reviews are currently stored in `localStorage` per browser. Connect a shared database (e.g., Postgres, Supabase, or Vercel KV) with moderation before treating them as public site-wide reviews.
 - **AI rate limiting:** The per-visitor hourly limit in `app/api/ai/route.ts` is held in memory and resets on serverless cold starts. Use Redis/KV and set a spend limit on your Anthropic account for production traffic.
-- **Video downloader:** `/video` is intentionally a placeholder pending server infrastructure and a terms review.
+- **Video tool:** `/video` parses publicly exposed OpenGraph/video metadata without login cookies or anti-bot bypass, and includes an offline local thumbnail frame grabber.
 - **Character limits & benchmarks:** Confirm LinkedIn character limits in `components/Counter.tsx` and keep directional benchmark figures calibrated to your audience.
 - **Not affiliated with LinkedIn.**

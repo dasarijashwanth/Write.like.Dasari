@@ -106,7 +106,7 @@ export function ToolGrid({ mode = "featured" }: { mode?: "featured" | "categoriz
               <h2>{active === "ai" ? "AI tools (uses ANTHROPIC_API_KEY)" : "Works without an API key"}</h2>
               <p className="note">
                 {active === "ai"
-                  ? "5 generators rely on the API key for fresh drafts (with built-in examples when unset). Studio and Carousel work offline and include optional AI buttons."
+                  ? "4 generators (Post, Hook, Headline, About) use the API key for fresh drafts (with built-in examples when unset). Studio and Carousel work offline and include optional AI buttons."
                   : "All of these tools run completely inside your browser with no API key required."}
               </p>
             </div>

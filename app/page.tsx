@@ -37,8 +37,8 @@ What changed:
 const FAQ = [
   ["How does bold text work in a LinkedIn post?", "LinkedIn has no bold button for posts. The studio swaps your letters for lookalike Unicode characters, so the style travels with the text when you paste."],
   ["Is there a downside to styled letters?", "Yes. Screen readers can misread them and search may not match them. Style a line or two, and keep names, keywords and hashtags plain. The studio warns you when you overdo it."],
-  ["Do you post to my account or store my data?", "No. You copy finished posts and paste them yourself, so no LinkedIn login is needed. Tools like the image checker, banner maker, quizzes, checklists, and drafts run locally in your browser."],
-  ["Which tools are free, and do I need an API key?", "All 21 tools are free to use locally, including the keyword-based Hashtag generator. Only AI-powered drafts (Post, Hook, Headline, About, and Studio edits) require an ANTHROPIC_API_KEY in .env.local."],
+  ["Do you post to my account or store my data?", "No. You copy finished posts and paste them yourself, so no LinkedIn login is needed. Tools like the image checker, banner maker, brand assessment, checklists, and drafts run locally in your browser."],
+  ["Which tools are free, and do I need an API key?", "All 15 browser-only tools (including the Hashtag generator) are free with no API key. Only AI drafts and rewrites (Post, Hook, Headline, About, Studio AI, and Carousel AI) are Pro features, or run locally when ANTHROPIC_API_KEY is set in .env.local."],
   ["Are the banner and carousel exports the right LinkedIn dimensions?", "Yes. Banners export as 1584 × 396 PNGs with a toggleable profile-photo safe zone. Carousel slides export as crisp 4:5 PDFs designed for mobile swipe reading."],
   ["How accurate are the posting times and benchmark calculators?", "They are directional starting benchmarks based on common organic patterns. Use them as a baseline, then compare against your own LinkedIn analytics over 30 days."],
   ["Does WriteLikeDasari support dark mode?", "Yes. Use the theme button in the header. It opens in light mode by default and saves your choice when you toggle."],

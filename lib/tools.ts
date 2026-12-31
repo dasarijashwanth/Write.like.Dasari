@@ -114,7 +114,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     href: "/generate/hashtags",
     name: "Hashtag generator",
-    text: "Free keyword-based broad, niche, and specific tags.",
+    text: "Free topic-based 20-hashtag generator in one box.",
     art: "#one #two",
     category: "writing",
     featured: true,

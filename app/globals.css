@@ -487,12 +487,6 @@ footer .logo:hover span{transform:none}
 .audit-list li.pass .audit-badge{background:var(--hi);color:var(--night)}
 .audit-list li.miss .audit-badge{background:var(--blue);color:#fff}
 
-.industry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.industry-card{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--soft);border-radius:14px;padding:16px 18px}
-.industry-card h3{font-size:18px;margin-top:6px}
-.industry-card .btn{min-height:40px;padding:0 14px;font-size:14px;flex:none}
-@media(max-width:720px){.industry-grid{grid-template-columns:minmax(0,1fr)}}
-
 .banner-stage{border-radius:16px;overflow:hidden;border:1.5px solid var(--line);background:var(--soft);box-shadow:0 14px 32px #3b24201f}
 .banner-canvas{display:block;width:100%;height:auto}
 .banner-controls{background:var(--soft);border-radius:16px;padding:20px}
@@ -879,12 +873,12 @@ html.lenis,html.lenis body{height:auto}
     }
 
     /* 2-column split convergence on EVERY page (/studio, /carousel, /generate/*, /tools/*, /reviews, /ba) */
-    .ba > div:first-child,.reviews-grid > *:first-child,.industry-grid article:nth-child(odd),.kit-card:nth-child(odd),.quiz-card:nth-child(odd),.audit-list li:nth-child(odd),.faq details:nth-child(odd){
+    .ba > div:first-child,.reviews-grid > *:first-child,.kit-card:nth-child(odd),.quiz-card:nth-child(odd),.audit-list li:nth-child(odd),.faq details:nth-child(odd){
       animation:convergeLeft linear both;
       animation-timeline:view();
       animation-range:entry 0% cover 32%;
     }
-    .ba > div:last-child,.reviews-grid > *:last-child,.industry-grid article:nth-child(even),.kit-card:nth-child(even),.quiz-card:nth-child(even),.audit-list li:nth-child(even),.faq details:nth-child(even){
+    .ba > div:last-child,.reviews-grid > *:last-child,.kit-card:nth-child(even),.quiz-card:nth-child(even),.audit-list li:nth-child(even),.faq details:nth-child(even){
       animation:convergeRight linear both;
       animation-timeline:view();
       animation-range:entry 0% cover 32%;

@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { CopyButton } from "@/components/CopyButton";
 
@@ -21,6 +21,12 @@ export function VideoTool() {
   const [localName, setLocalName] = useState<string | null>(null);
   const [frameStatus, setFrameStatus] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (localUrl) URL.revokeObjectURL(localUrl);
+    };
+  }, [localUrl]);
 
   async function lookup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

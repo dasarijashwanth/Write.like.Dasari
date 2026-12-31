@@ -15,7 +15,7 @@ const PLANS = [
     items: [
       "All 15 browser-only tools (no API key)",
       "Studio formatter, preview & counter",
-      "Banner maker, quizzes & starter kit",
+      "Banner maker, brand assessment & starter kit",
       "Carousels up to 5 slides",
     ],
     cta: "Open the studio",
