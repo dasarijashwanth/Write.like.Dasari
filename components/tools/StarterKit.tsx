@@ -46,11 +46,11 @@ const DAYS: DayItem[] = [
   },
   {
     day: 5,
-    title: "Audit your industry & proof",
-    task: "Choose the most accurate LinkedIn industry and add one concrete project or number to your Experience.",
+    title: "Audit your profile & proof",
+    task: "Check every profile pillar and add one concrete project or number to your Experience section.",
     prompt: "Remember: you can temporarily turn off “Share profile updates” in LinkedIn visibility settings while editing.",
-    href: "/tools/industry-finder",
-    cta: "Open industry finder",
+    href: "/tools/brand-assessment",
+    cta: "Run brand assessment",
   },
   {
     day: 6,

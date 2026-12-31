@@ -144,14 +144,6 @@ export const ALL_TOOLS: ToolItem[] = [
     ai: "required",
   },
   {
-    href: "/tools/industry-finder",
-    name: "Industry finder",
-    text: "Describe what you do to match the right LinkedIn industry.",
-    art: "Role →\nIndustry",
-    category: "profile",
-    source: "AuthoredUp",
-  },
-  {
     href: "/tools/banners",
     name: "Background banner library",
     text: "Customize and export 1584 × 396 LinkedIn banners.",

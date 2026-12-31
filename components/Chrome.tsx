@@ -44,7 +44,7 @@ export function Header() {
 export function Footer() {
   return (
     <footer className="band">
-      <Logo />
+      <span className="logo"><span>WriteLike</span>Dasari</span>
       {NAV.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
       <Link href="/counter">Counter</Link>
       <Link href="/legal">Privacy &amp; Terms</Link>

@@ -325,7 +325,8 @@ footer .logo span{color:var(--night)}
 .band.video{background:var(--night);color:#fff;min-height:70vh;display:grid;align-content:center;gap:8px}
 .video .lead{color:#ead6c9}
 footer.band{padding-block:36px}
-footer .logo{text-decoration:none}
+footer .logo{text-decoration:none;cursor:default}
+footer .logo:hover span{transform:none}
 
 /* Categorized tools directory & interactive tool modules */
 .gap-top-lg{margin-top:28px}

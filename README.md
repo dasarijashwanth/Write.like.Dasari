@@ -19,7 +19,7 @@ Filter these directly inside `/tools` using the **AI (API key)** and **No API ke
 
 - **Requires `ANTHROPIC_API_KEY` for fresh generation (5):** Post generator, Hook generator, Headline generator, About me writer, Hashtag generator *(all ship with built-in example output when no key is set)*.
 - **Works offline with optional AI buttons (2):** Text formatter / Studio (optional AI edits), Carousel maker (optional AI 6-slide draft).
-- **100% browser-only, no API key needed (15):** Text staircase, Character counter, Industry finder, Background banner library, Leadership archetype quiz, Personal brand assessment, 7-day brand starter kit, Best times to post, Weekly content mix planner, Hiring post audit, Image size checker, Engagement rate calculator, Company page benchmark, Post preview, Video downloader placeholder.
+- **100% browser-only, no API key needed (15):** Text staircase, Hook swipe library, Character counter, Background banner library, Leadership archetype quiz, Personal brand assessment, 7-day brand starter kit, Best times to post, Weekly content mix planner, Hiring post audit, Image size checker, Engagement rate calculator, Company page benchmark, Post preview, Video downloader placeholder.
 
 ## Pricing (placeholder plans)
 
@@ -37,6 +37,7 @@ Filter these directly inside `/tools` using the **AI (API key)** and **No API ke
 | Text staircase | `/tools/staircase` | Reorder lines into ascending, descending, pyramid, or reverse pyramid shapes |
 | Post generator | `/generate/post` | Draft a post from a topic, tone, and length |
 | Hook generator | `/generate/hooks` | Generate six opening lines from different angles |
+| Hook swipe library | `/tools/hooks-library` | Search 52 proven opening-line templates with zero API key |
 | Hashtag generator | `/generate/hashtags` | Suggest broad, niche, and specific tags |
 | Character counter | `/counter` | Compare character counts against every LinkedIn limit side by side |
 
@@ -45,7 +46,6 @@ Filter these directly inside `/tools` using the **AI (API key)** and **No API ke
 |---|---|---|
 | Headline generator | `/generate/headlines` | Craft profile headlines inside 220 characters |
 | About me writer | `/generate/about` | Draft an About section or Company page overview |
-| Industry finder | `/tools/industry-finder` | Search curated LinkedIn industries by keyword or sector |
 | Background banner library | `/tools/banners` | Customize and download 1584 × 396 LinkedIn banners as PNGs |
 | Leadership archetype quiz | `/tools/archetype` | Discover your natural LinkedIn voice and best-fit post formats |
 | Personal brand assessment | `/tools/brand-assessment` | Score your brand across 5 pillars and see top fixes |
