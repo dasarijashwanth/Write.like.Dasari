@@ -106,6 +106,7 @@ function easeOutCubic(t: number) {
 export function ChaosToClarity() {
   const trackRef = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
+  const [spread, setSpread] = useState(1);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -118,6 +119,7 @@ export function ChaosToClarity() {
     const update = () => {
       const el = trackRef.current;
       if (!el) return;
+      setSpread(window.innerWidth < 680 ? 0.35 : 1);
       const rect = el.getBoundingClientRect();
       const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
       const raw = clamp01(-rect.top / scrollable);
@@ -204,8 +206,8 @@ export function ChaosToClarity() {
                 // Start unscrambling at 0.04, finish locking at frag.settleAt
                 const local = easeOutCubic(clamp01((progress - 0.04) / (frag.settleAt - 0.04)));
                 const inv = 1 - local;
-                const x = frag.dx * inv;
-                const y = frag.dy * inv;
+                const x = frag.dx * inv * spread;
+                const y = frag.dy * inv * (spread < 1 ? 0.55 : 1);
                 const r = frag.rot * inv;
                 const s = 1 + (frag.scale - 1) * inv;
                 const blur = inv * 2.2;
