@@ -44,7 +44,7 @@ export function ProModal({ open, feature = "AI tools", onClose, onTryLocal }: Pr
 
         <h2 id="pro-modal-title">Unlock {feature} with Pro</h2>
         <p className="note">
-          All 14 browser tools stay free forever. AI generation and rewriting use our API credits and require a Pro or Team plan.
+          All 15 browser tools stay free forever. AI generation and rewriting use our API credits and require a Pro or Team plan.
         </p>
 
         <div className="pro-plans">
@@ -58,7 +58,7 @@ export function ProModal({ open, feature = "AI tools", onClose, onTryLocal }: Pr
               <span>/ month</span>
             </div>
             <ul>
-              <li>Post, Hook, Headline, About & Hashtag AI</li>
+              <li>Post, Hook, Headline &amp; About AI</li>
               <li>Studio AI edits & Carousel AI slide builder</li>
               <li>My style voice rules applied automatically</li>
             </ul>

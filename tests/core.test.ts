@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { cleanPastedText, formatForLinkedIn, getTextStats, LINKEDIN_SPACER, plainText, toggleStyle } from "../lib/unicode.ts";
 import { applyMyStyle, DEFAULT_MY_STYLE } from "../lib/myStyle.ts";
 import { analyzeSlop, quickHumanize } from "../lib/slopDetector.ts";
+import { generateHashtags } from "../lib/hashtags.ts";
 
 describe("formatForLinkedIn", () => {
   it("normalizes CRLF and replaces interior blank lines with Braille spacer", () => {
@@ -92,5 +93,18 @@ describe("slopDetector", () => {
     assert.ok(analyzeSlop(human).humanScore >= 85);
     const cleaned = quickHumanize("One \u2014 two -- three\u200B");
     assert.equal(cleaned, "One, two, three");
+  });
+});
+
+describe("generateHashtags", () => {
+  it("extracts keywords and returns grouped broad, niche, specific, and recommended hashtags", () => {
+    const post = "We built a live dashboard to replace weekly spreadsheet reporting for product design teams.";
+    const res = generateHashtags(post);
+    assert.equal(res.broad.length, 3);
+    assert.equal(res.niche.length, 3);
+    assert.equal(res.specific.length, 3);
+    assert.ok(res.recommended.length >= 3);
+    assert.ok(res.keywords.includes("dashboard"));
+    assert.ok(res.recommended.every((tag) => tag.startsWith("#")));
   });
 });
