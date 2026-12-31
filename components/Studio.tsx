@@ -358,6 +358,10 @@ export function Studio() {
 
         {styleOpen && (
           <div className="style-drawer" data-lenis-prevent>
+            <div className="row spread">
+              <b>My style (auto-saved in this browser)</b>
+              <span className="note">{myStyle.enabled ? "Active" : "Off"}</span>
+            </div>
             <div className="two-col">
               <label>
                 Hook line style
@@ -490,6 +494,7 @@ export function Studio() {
               {stats.linkedInChars.toLocaleString("en-US")} of 3,000 LinkedIn chars
               {stats.styledExtra > 0 ? ` (${stats.visibleChars.toLocaleString("en-US")} visible)` : ""}
               , {stats.words} words, {stats.readSeconds} s read
+              {ready ? " · Auto-saved" : ""}
             </span>
             <div className="row">
               <button type="button" className="btn line" disabled={busy} onClick={cleanPaste}>Clean paste</button>

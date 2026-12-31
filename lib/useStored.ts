@@ -1,32 +1,75 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 
 export const STUDIO_KEY = "wld-studio-text";
 
-/** State that survives a refresh. Starts from `initial`, so server and browser render the same. */
+function readStorage<T>(key: string): { found: boolean; value?: T } {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return { found: false };
+    return { found: true, value: JSON.parse(raw) as T };
+  } catch {
+    return { found: false };
+  }
+}
+
+function writeStorage<T>(key: string, value: T) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage can be full or blocked in restricted contexts.
+  }
+}
+
+/**
+ * Reliable auto-saved state backed by localStorage (zero login needed).
+ * - Starts from `initial` for SSR/hydration parity, then loads saved data once on mount.
+ * - Never overwrites existing saved data on mount (fixes the StrictMode/effect race).
+ * - Writes synchronously on every change so closing or refreshing the tab never loses edits.
+ * - Syncs automatically across open Chrome tabs on the same origin.
+ */
 export function useStored<T>(key: string, initial: T): [T, Dispatch<SetStateAction<T>>, boolean] {
-  const [value, setValue] = useState<T>(initial);
+  const [value, setValueState] = useState<T>(initial);
   const [ready, setReady] = useState(false);
+  const latestRef = useRef<T>(initial);
+  latestRef.current = value;
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(key);
-      if (saved !== null) setValue(JSON.parse(saved) as T);
-    } catch {
-      // Storage can be blocked or hold bad data; the initial value still works.
+    const loaded = readStorage<T>(key);
+    if (loaded.found) {
+      latestRef.current = loaded.value as T;
+      setValueState(loaded.value as T);
     }
     setReady(true);
+
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== key || event.newValue === null) return;
+      try {
+        const next = JSON.parse(event.newValue) as T;
+        latestRef.current = next;
+        setValueState(next);
+      } catch {
+        // Ignore malformed external updates.
+      }
+    };
+
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, [key]);
 
-  useEffect(() => {
-    if (!ready) return;
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      // Ignore: saving is a convenience.
-    }
-  }, [key, value, ready]);
+  const setValue = useCallback<Dispatch<SetStateAction<T>>>(
+    (action) => {
+      const next =
+        typeof action === "function"
+          ? (action as (prev: T) => T)(latestRef.current)
+          : action;
+      latestRef.current = next;
+      writeStorage(key, next);
+      setValueState(next);
+    },
+    [key],
+  );
 
   return [value, setValue, ready];
 }
