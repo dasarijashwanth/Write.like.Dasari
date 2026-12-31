@@ -35,13 +35,13 @@ What changed:
 → We only talk about what is stuck`;
 
 const FAQ = [
-  ["How does bold text work in a LinkedIn post?", "LinkedIn has no bold button for posts. The studio swaps your letters for lookalike Unicode characters, so the style travels with the text when you paste."],
-  ["Is there a downside to styled letters?", "Yes. Screen readers can misread them and search may not match them. Style a line or two, and keep names, keywords and hashtags plain. The studio warns you when you overdo it."],
-  ["Do you post to my account or store my data?", "No. You copy finished posts and paste them yourself, so no LinkedIn login is needed. Tools like the image checker, banner maker, brand assessment, checklists, and drafts run locally in your browser."],
-  ["Which tools are free, and do I need an API key?", "All 15 browser-only tools (including the Hashtag generator) are free with no API key. Only AI drafts and rewrites (Post, Hook, Headline, About, Studio AI, and Carousel AI) are Pro features, or run locally when ANTHROPIC_API_KEY is set in .env.local."],
-  ["Are the banner and carousel exports the right LinkedIn dimensions?", "Yes. Banners export as 1584 × 396 PNGs with a toggleable profile-photo safe zone. Carousel slides export as crisp 4:5 PDFs designed for mobile swipe reading."],
-  ["How accurate are the posting times and benchmark calculators?", "They are directional starting benchmarks based on common organic patterns. Use them as a baseline, then compare against your own LinkedIn analytics over 30 days."],
-  ["Does WriteLikeDasari support dark mode?", "Yes. Use the theme button in the header. It opens in light mode by default and saves your choice when you toggle."],
+  ["What is WriteLikeDasari, and do I need to create an account?", "WriteLikeDasari is a workspace of 21 LinkedIn tools for writing, formatting, carousels, banners, hashtags, AI slop detection, video downloads, and analytics. No sign-up or LinkedIn login is required. You copy your finished content and publish it directly on LinkedIn."],
+  ["Which tools are free, and what requires Pro?", "All 15 browser-only tools are free without an API key, including Post Studio, the mobile fold preview, Character counter, 20-hashtag generator, AI slop detector with built-in Humanize, Carousel maker, Banner library, Image size checker, Hook swipe library, Best times to post, Engagement calculator, and Download LinkedIn Videos for Free. AI draft and rewrite buttons (Post, Hook, Headline, About, Studio AI, and Carousel AI) are planned under Pro (payments are not connected yet, and self-hosters can run them with their own API key)."],
+  ["Is my data private, and do my drafts auto-save?", "Yes. Your drafts, My style signature format, starter kit progress, engagement logs, brand assessment answers, and tool inputs auto-save locally inside your browser storage. Returning in the same browser restores your work without uploading drafts to a database."],
+  ["Why do paragraph breaks stay intact when I copy from Post Studio?", "LinkedIn often removes blank lines when you paste plain text. Post Studio inserts invisible spacing characters on copy so your formatting survives the paste, and its counter matches LinkedIn's exact character rules (including styled Unicode letters that count as 2 characters each)."],
+  ["Should I use bold and italic Unicode text everywhere in my post?", "No, use it sparingly. Because LinkedIn has no native bold button for posts, styled letters rely on Unicode lookalikes that screen readers and search may not read properly. Style a short hook or key line, keep names, keywords, and hashtags plain, and check the readability warnings in Studio."],
+  ["What export sizes and video downloads are supported?", "Carousels export as crisp 4:5 PDF decks ready for LinkedIn document posts, and banners export as 1584 × 396 PNGs with a profile-photo safe zone toggle. Download LinkedIn Videos for Free fetches publicly exposed MP4 metadata from post URLs you have rights to save (with zero login or anti-bot bypass) and includes an offline PNG frame grabber for your own clips."],
+  ["Does WriteLikeDasari connect to or post on my LinkedIn account?", "No. WriteLikeDasari never asks for your password, session cookies, or account access, and never posts on your behalf. It is an independent workspace, and benchmark tools like best posting times and engagement tiers are starting guides to compare against your own LinkedIn analytics."],
 ];
 
 export default function Home() {
@@ -101,7 +101,7 @@ export default function Home() {
       <Reviews />
 
       <section className="band faq" id="faq">
-        <h2>Questions</h2>
+        <h2>Frequently asked questions</h2>
         {FAQ.map(([question, answer], i) => (
           <details key={question} open={i === 0}>
             <summary>{question}</summary>
