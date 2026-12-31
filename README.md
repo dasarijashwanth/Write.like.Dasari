@@ -1,5 +1,7 @@
 # WriteLikeDasari
 
+<img width="1229" height="634" alt="image" src="https://github.com/user-attachments/assets/f8b5c752-a654-4f5c-8acd-cd04afcea2b3" />
+
 **Live site:** [https://write-like-dasari.vercel.app](https://write-like-dasari.vercel.app)
 
 Free, local-first LinkedIn writing, formatting, carousel, banner, AI slop detector, video, and analytics tools built with **Next.js (App Router)**, **React**, and **TypeScript**.
