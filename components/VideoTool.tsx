@@ -140,8 +140,15 @@ export function VideoTool() {
                 className="vid-preview gap-top"
               />
               <div className="row gap-top">
-                <a className="btn" href={result.videoUrl} target="_blank" rel="noopener noreferrer" download>
-                  Open / download MP4
+                <a
+                  className="btn"
+                  href={`/api/video/download?url=${encodeURIComponent(result.videoUrl)}`}
+                  download="linkedin-video.mp4"
+                >
+                  Download MP4
+                </a>
+                <a className="btn line" href={result.videoUrl} target="_blank" rel="noopener noreferrer">
+                  Open video
                 </a>
                 <CopyButton text={result.videoUrl} label="Copy video URL" />
               </div>
