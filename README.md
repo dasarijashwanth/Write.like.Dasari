@@ -4,7 +4,7 @@ Free, local-first LinkedIn writing, branding, planning, visual, and analytics to
 
 ## Highlights
 
-- **22 free LinkedIn tools** organized into 5 browsable categories with live filter tabs
+- **21 free LinkedIn tools** organized into 5 browsable categories with live filter tabs
 - **Light & dark mode** icon toggle in the header (defaults to light mode, saved in `localStorage`, zero-flash startup)
 - **My style signature format:** Save your hook style, bullet symbol, sign-off, default hashtags, and AI voice note once, then toggle the **Use My style** checkbox in Studio and Generators.
 - **Apple-style scrollytelling & Lenis smooth scrolling:** Inertial scrolling across every page, full-bleed pinned keynote acts, interactive Chaos → Clarity unscrambling draft, converging tool showcase, and scroll-linked card reveals (with `prefers-reduced-motion` support).
@@ -19,7 +19,7 @@ Filter these directly inside `/tools` using the **AI (API key)** and **No API ke
 
 - **Requires `ANTHROPIC_API_KEY` for fresh generation (5):** Post generator, Hook generator, Headline generator, About me writer, Hashtag generator *(all ship with built-in example output when no key is set)*.
 - **Works offline with optional AI buttons (2):** Text formatter / Studio (optional AI edits), Carousel maker (optional AI 6-slide draft).
-- **100% browser-only, no API key needed (15):** Text staircase, Hook swipe library, Character counter, Background banner library, Leadership archetype quiz, Personal brand assessment, 7-day brand starter kit, Best times to post, Weekly content mix planner, Hiring post audit, Image size checker, Engagement rate calculator, Company page benchmark, Post preview, Video downloader placeholder.
+- **100% browser-only, no API key needed (14):** Text staircase, Hook swipe library, Character counter, Background banner library, Personal brand assessment, 7-day brand starter kit, Best times to post, Weekly content mix planner, Hiring post audit, Image size checker, Engagement rate calculator, Company page benchmark, Post preview, Video downloader placeholder.
 
 ## Pricing (placeholder plans)
 
@@ -27,7 +27,7 @@ Filter these directly inside `/tools` using the **AI (API key)** and **No API ke
 - **Pro:** `$9.99 / month`
 - **Team:** `$19.99 / month` (up to 5 seats)
 
-## Included tools (22 total)
+## Included tools (21 total)
 
 ### Writing & formatting
 | Tool | Route | What it does |
@@ -47,7 +47,6 @@ Filter these directly inside `/tools` using the **AI (API key)** and **No API ke
 | Headline generator | `/generate/headlines` | Craft profile headlines inside 220 characters |
 | About me writer | `/generate/about` | Draft an About section or Company page overview |
 | Background banner library | `/tools/banners` | Customize and download 1584 × 396 LinkedIn banners as PNGs |
-| Leadership archetype quiz | `/tools/archetype` | Discover your natural LinkedIn voice and best-fit post formats |
 | Personal brand assessment | `/tools/brand-assessment` | Score your brand across 5 pillars and see top fixes |
 | 7-day brand starter kit | `/tools/starter-kit` | Interactive persisted checklist to sharpen your profile in a week |
 

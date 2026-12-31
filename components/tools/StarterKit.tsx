@@ -17,8 +17,8 @@ const DAYS: DayItem[] = [
     title: "Clarify your positioning",
     task: "Define the one problem you solve, who experiences it, and the voice that feels most natural to you.",
     prompt: "Write down one sentence: “I help [who] achieve [what] by [how].”",
-    href: "/tools/archetype",
-    cta: "Find your archetype",
+    href: "/generate/about",
+    cta: "Draft About section",
   },
   {
     day: 2,

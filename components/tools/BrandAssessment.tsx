@@ -17,8 +17,8 @@ const PILLARS: Pillar[] = [
     id: "clarity",
     name: "Positioning & clarity",
     fix: "Tighten who you help and the outcome you're known for into one plain sentence.",
-    href: "/tools/archetype",
-    cta: "Take archetype quiz",
+    href: "/generate/about",
+    cta: "Draft About section",
     statements: [
       "A stranger can tell what I do and who I help within 5 seconds.",
       "I know the 2 or 3 core topics I want to be remembered for.",

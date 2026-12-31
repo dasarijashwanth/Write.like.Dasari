@@ -152,14 +152,6 @@ export const ALL_TOOLS: ToolItem[] = [
     source: "LinkedIn Makeover",
   },
   {
-    href: "/tools/archetype",
-    name: "Leadership archetype quiz",
-    text: "Discover how you work, lead, and sound on LinkedIn.",
-    art: "How you\nwork",
-    category: "profile",
-    source: "LinkedIn Makeover",
-  },
-  {
     href: "/tools/brand-assessment",
     name: "Personal brand assessment",
     text: "Score your personal brand across five core pillars.",
