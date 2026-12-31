@@ -1,6 +1,8 @@
 # WriteLikeDasari
 
-Free, local-first LinkedIn writing, branding, planning, visual, and analytics tools built with **Next.js (App Router)**, **React**, and **TypeScript**.
+Free, local-first LinkedIn writing, formatting, carousel, banner, AI slop detector, and analytics tools built with **Next.js (App Router)**, **React**, and **TypeScript**.
+
+**Live site:** https://write-like-dasari.vercel.app
 
 ## Highlights
 
@@ -19,7 +21,7 @@ Filter these directly inside `/tools` using the **AI (API key)** and **No API ke
 
 - **Requires `ANTHROPIC_API_KEY` for fresh generation (5):** Post generator, Hook generator, Headline generator, About me writer, Hashtag generator *(all ship with built-in example output when no key is set)*.
 - **Works offline with optional AI buttons (2):** Text formatter / Studio (optional AI edits), Carousel maker (optional AI 6-slide draft).
-- **100% browser-only, no API key needed (14):** Text staircase, Hook swipe library, AI slop detector, Character counter, Background banner library, Personal brand assessment, 7-day brand starter kit, Best times to post, Weekly content mix planner, Hiring post audit, Image size checker, Engagement rate calculator, Post preview, Video downloader placeholder.
+- **100% browser-only, no API key needed (14):** Text staircase, Hook swipe library, AI slop detector, Character counter, Background banner library, Personal brand assessment, 7-day brand starter kit, Best times to post, Weekly content mix planner, Hiring post audit, Image size checker, Engagement rate calculator, Post preview, offline video thumbnail frame grabber.
 
 ## Pricing (placeholder plans)
 
@@ -63,7 +65,7 @@ Filter these directly inside `/tools` using the **AI (API key)** and **No API ke
 |---|---|---|
 | Carousel maker | `/carousel` | Edit swipeable slides and export a 4:5 PDF |
 | Image size checker | `/tools/image-sizes` | Drop an image or enter dimensions to verify LinkedIn specs |
-| Video downloader | `/video` | Placeholder for a future rights-safe downloader |
+| Video tool | `/video` | Public LinkedIn video lookup plus offline thumbnail frame grabber |
 
 ### Analytics & benchmarks
 | Tool | Route | What it does |

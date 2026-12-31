@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export const dynamic = "force-static";
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://writelikedasari.vercel.app";
+const BASE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://write-like-dasari.vercel.app").replace(/\/$/, "");
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -12,5 +12,6 @@ export default function robots(): MetadataRoute.Robots {
       disallow: "/api/",
     },
     sitemap: `${BASE_URL}/sitemap.xml`,
+    host: BASE_URL,
   };
 }
