@@ -3,19 +3,33 @@ import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { ProModal } from "@/components/ProModal";
 import { askAI, messageOf } from "@/lib/ai";
-import { drawSlide, newId, SAMPLE_SLIDES, SLIDE_H, SLIDE_W, THEMES } from "@/lib/slides";
-import type { Slide } from "@/lib/slides";
+import {
+  drawSlide,
+  LAYOUTS,
+  newId,
+  SAMPLE_SLIDES,
+  SLIDE_H,
+  SLIDE_W,
+  TEMPLATE_CATEGORIES,
+  TEMPLATES,
+  THEME_CATEGORIES,
+  THEMES,
+} from "@/lib/slides";
+import type { CarouselTemplate, LayoutId, Slide, TemplateCategory, ThemeCategory } from "@/lib/slides";
 import { useStored } from "@/lib/useStored";
 
 export function Carousel() {
   const [slides, setSlides] = useStored<Slide[]>("wld-slides", SAMPLE_SLIDES);
   const [themeIndex, setThemeIndex] = useStored("wld-slide-theme", 0);
+  const [layout, setLayout] = useStored<LayoutId>("wld-slide-layout", "orb");
   const [author, setAuthor] = useStored("wld-slide-author", "Your name");
+  const [themeCat, setThemeCat] = useState<"All" | ThemeCategory>("All");
+  const [tplCat, setTplCat] = useState<"All" | TemplateCategory>("All");
   const [selected, setSelected] = useState(0);
   const [topic, setTopic] = useState("");
   const [busy, setBusy] = useState("");
   const [showPro, setShowPro] = useState(false);
-  const [status, setStatus] = useState("Slides are 1080 by 1350. Upload the PDF as a document post.");
+  const [status, setStatus] = useState("Slides are 1080 by 1350. Upload the PDF as a LinkedIn document post.");
   const [fonts, setFonts] = useState({ display: "sans-serif", body: "sans-serif" });
   const rail = useRef<HTMLDivElement>(null);
 
@@ -23,7 +37,6 @@ export function Carousel() {
   const slide = slides[at];
   const theme = THEMES[themeIndex] ?? THEMES[0];
 
-  // Canvas needs the real font names and has to wait until the fonts have loaded.
   useEffect(() => {
     let live = true;
     const style = getComputedStyle(document.documentElement);
@@ -35,22 +48,37 @@ export function Carousel() {
       document.fonts.load(`600 34px ${body}`),
     ])
       .catch(() => undefined)
-      .then(() => { if (live) setFonts({ display, body }); });
-    return () => { live = false; };
+      .then(() => {
+        if (live) setFonts({ display, body });
+      });
+    return () => {
+      live = false;
+    };
   }, []);
 
   useEffect(() => {
     rail.current?.querySelectorAll("canvas").forEach((canvas, index) => {
       if (slides[index]) {
-        drawSlide(canvas, { slide: slides[index], index, total: slides.length, theme, author, displayFont: fonts.display, bodyFont: fonts.body });
+        drawSlide(canvas, {
+          slide: slides[index],
+          index,
+          total: slides.length,
+          theme,
+          layout,
+          author,
+          displayFont: fonts.display,
+          bodyFont: fonts.body,
+        });
       }
     });
-  }, [slides, theme, author, fonts]);
+  }, [slides, theme, layout, author, fonts]);
 
   useEffect(() => {
     const box = rail.current;
     const card = box?.querySelectorAll("canvas")[at];
-    if (box && card) box.scrollTo({ left: card.offsetLeft - box.offsetLeft - (box.clientWidth - card.clientWidth) / 2 });
+    if (box && card) {
+      box.scrollTo({ left: card.offsetLeft - box.offsetLeft - (box.clientWidth - card.clientWidth) / 2 });
+    }
   }, [at, slides.length]);
 
   const select = (index: number) => setSelected(Math.max(0, Math.min(slides.length - 1, index)));
@@ -58,6 +86,11 @@ export function Carousel() {
 
   function add() {
     setSlides([...slides.slice(0, at + 1), { id: newId(), title: "New slide", body: "One point, one line of proof." }, ...slides.slice(at + 1)]);
+    setSelected(at + 1);
+  }
+
+  function duplicate() {
+    setSlides([...slides.slice(0, at + 1), { ...slide, id: newId() }, ...slides.slice(at + 1)]);
     setSelected(at + 1);
   }
 
@@ -74,6 +107,15 @@ export function Carousel() {
     [next[at], next[to]] = [next[to], next[at]];
     setSlides(next);
     setSelected(to);
+  }
+
+  function applyTemplate(tpl: CarouselTemplate) {
+    setSlides(tpl.slides.map((item) => ({ ...item, id: newId() })));
+    const idx = THEMES.findIndex((t) => t.name === tpl.themeName);
+    if (idx >= 0) setThemeIndex(idx);
+    setLayout(tpl.layout);
+    setSelected(0);
+    setStatus(`Loaded template "${tpl.name}" (${tpl.themeName} + ${tpl.layout}).`);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -98,9 +140,19 @@ export function Carousel() {
     }
   }
 
+  function exportCurrentPng() {
+    const canvas = rail.current?.querySelectorAll("canvas")[at];
+    if (!canvas) return;
+    const link = document.createElement("a");
+    link.download = `carousel-slide-${at + 1}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    setStatus(`Downloaded slide ${at + 1} as PNG.`);
+  }
+
   async function exportPdf() {
     setBusy("pdf");
-    setStatus("Building the PDF…");
+    setStatus("Building the PDF...");
     try {
       const { jsPDF } = await import("jspdf");
       const pdf = new jsPDF({ unit: "px", format: [SLIDE_W, SLIDE_H], hotfixes: ["px_scaling"] });
@@ -117,6 +169,13 @@ export function Carousel() {
     }
   }
 
+  const visibleThemes = THEMES.map((item, idx) => ({ item, idx })).filter(
+    ({ item }) => themeCat === "All" || item.category === themeCat,
+  );
+  const visibleTemplates = TEMPLATES.filter(
+    (tpl) => tplCat === "All" || tpl.category === tplCat,
+  );
+
   return (
     <div className="page">
       <section className="band car">
@@ -125,13 +184,28 @@ export function Carousel() {
           <div className="row">
             <button type="button" className="btn line" onClick={() => select(at - 1)}>Previous</button>
             <button type="button" className="btn line" onClick={() => select(at + 1)}>Next</button>
+            <button type="button" className="btn line" onClick={exportCurrentPng}>PNG slide</button>
             <button type="button" className="btn" disabled={busy !== ""} onClick={exportPdf}>Export PDF</button>
           </div>
         </div>
-        <div className="rail" ref={rail} tabIndex={0} role="group" aria-label="Slides, use the arrow keys to move" onKeyDown={onKeyDown}>
+        <div
+          className="rail"
+          ref={rail}
+          tabIndex={0}
+          role="group"
+          aria-label="Slides, use the arrow keys to move"
+          onKeyDown={onKeyDown}
+        >
           {slides.map((item, i) => (
-            <canvas key={item.id} width={SLIDE_W} height={SLIDE_H} role="img" className={i === at ? "on" : ""}
-              aria-label={`Slide ${i + 1}: ${item.title}. ${item.body}`} onClick={() => setSelected(i)} />
+            <canvas
+              key={item.id}
+              width={SLIDE_W}
+              height={SLIDE_H}
+              role="img"
+              className={i === at ? "on" : ""}
+              aria-label={`Slide ${i + 1}: ${item.title}. ${item.body}`}
+              onClick={() => setSelected(i)}
+            />
           ))}
         </div>
         <p className="note" role="status">{status}</p>
@@ -143,28 +217,124 @@ export function Carousel() {
           <label>Slide title<input value={slide.title} onChange={(event) => edit({ title: event.target.value })} /></label>
           <label>Slide text<textarea rows={4} value={slide.body} onChange={(event) => edit({ body: event.target.value })} /></label>
           <div className="row">
-            <button type="button" className="btn" onClick={add}>Add slide after</button>
+            <button type="button" className="btn" onClick={add}>Add slide</button>
+            <button type="button" className="btn line" onClick={duplicate}>Duplicate</button>
             <button type="button" className="btn line" onClick={() => move(-1)}>Move left</button>
             <button type="button" className="btn line" onClick={() => move(1)}>Move right</button>
             <button type="button" className="btn line" onClick={remove}>Delete</button>
           </div>
-        </div>
-        <div>
-          <h3>Theme</h3>
-          <div className="row">
-            {THEMES.map((item, i) => (
-              <button key={item.name} type="button" className="sw" aria-label={item.name} aria-pressed={item === theme} onClick={() => setThemeIndex(i)}
-                style={{ background: `linear-gradient(135deg, ${item.background} 62%, ${item.accent} 62%)` }} />
+
+          <h3 className="gap-top">Layout design ({LAYOUTS.length})</h3>
+          <div className="layout-grid">
+            {LAYOUTS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={layout === item.id ? "layout-pill on" : "layout-pill"}
+                aria-pressed={layout === item.id}
+                onClick={() => setLayout(item.id)}
+              >
+                <b>{item.name}</b>
+                <small>{item.hint}</small>
+              </button>
             ))}
           </div>
+        </div>
+
+        <div>
+          <h3>Color themes ({THEMES.length})</h3>
+          <div className="cat-tabs compact" role="tablist" aria-label="Theme categories">
+            {(["All", ...THEME_CATEGORIES] as const).map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={themeCat === cat}
+                className={themeCat === cat ? "cat-tab on" : "cat-tab"}
+                onClick={() => setThemeCat(cat)}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+          <div className="sw-grid">
+            {visibleThemes.map(({ item, idx }) => (
+              <button
+                key={item.name}
+                type="button"
+                className={item === theme ? "sw-card on" : "sw-card"}
+                aria-pressed={item === theme}
+                onClick={() => setThemeIndex(idx)}
+              >
+                <span
+                  className="sw-dot"
+                  style={{ background: `linear-gradient(135deg, ${item.background} 62%, ${item.accent} 62%)` }}
+                />
+                <small>{item.name}</small>
+              </button>
+            ))}
+          </div>
+
           <label>Name on slides<input value={author} onChange={(event) => setAuthor(event.target.value)} /></label>
           <label>Build from a topic<input value={topic} placeholder="Five lessons from my first year managing" onChange={(event) => setTopic(event.target.value)} /></label>
           <button type="button" className="btn" disabled={busy !== ""} onClick={() => setShowPro(true)}>
-            {busy === "ai" ? "Writing slides…" : "Write slides with Pro AI"}
+            {busy === "ai" ? "Writing slides..." : "Write slides with Pro AI"}
           </button>
           <p className="note">AI slide drafting requires Pro ($9.99/mo) and replaces the slides you have now.</p>
         </div>
       </section>
+
+      <section className="band soft">
+        <div className="row spread">
+          <div>
+            <h2>Starter templates ({TEMPLATES.length})</h2>
+            <p className="note gap-top">Pick a category and load slides, color theme, and layout in one click.</p>
+          </div>
+        </div>
+        <div className="cat-tabs" role="tablist" aria-label="Template categories">
+          {(["All", ...TEMPLATE_CATEGORIES] as const).map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={tplCat === cat}
+              className={tplCat === cat ? "cat-tab on" : "cat-tab"}
+              onClick={() => setTplCat(cat)}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+        <div className="tpl-grid">
+          {visibleTemplates.map((tpl) => {
+            const tplTheme = THEMES.find((t) => t.name === tpl.themeName) ?? THEMES[0];
+            return (
+              <article key={tpl.id} className="tpl-card">
+                <div
+                  className="tpl-preview"
+                  style={{ background: tplTheme.background, color: tplTheme.text }}
+                >
+                  <span className="tpl-accent" style={{ background: tplTheme.accent }} />
+                  <b>{tpl.slides[0].title}</b>
+                  <small>{tpl.slides.length} slides · {tpl.layout}</small>
+                </div>
+                <div className="tpl-meta">
+                  <div className="row spread">
+                    <span className="tag">{tpl.category}</span>
+                    <span className="note">{tpl.themeName}</span>
+                  </div>
+                  <h3>{tpl.name}</h3>
+                  <p className="note">{tpl.summary}</p>
+                  <button type="button" className="btn line mini-btn" onClick={() => applyTemplate(tpl)}>
+                    Use template
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
       <ProModal
         open={showPro}
         feature="AI carousel builder"
