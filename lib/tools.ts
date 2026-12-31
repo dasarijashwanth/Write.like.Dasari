@@ -220,9 +220,9 @@ export const ALL_TOOLS: ToolItem[] = [
   },
   {
     href: "/video",
-    name: "Video tool",
-    text: "Public metadata lookup plus offline thumbnail frame grabber.",
-    art: "↓ mp4\n+ frame",
+    name: "Download LinkedIn Videos for Free",
+    text: "Fetch public MP4 videos for free plus offline thumbnail frame grabber.",
+    art: "↓ mp4\nfree",
     category: "visuals",
     featured: true,
   },

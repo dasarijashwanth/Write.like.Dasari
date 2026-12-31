@@ -65,7 +65,7 @@ Filter these directly inside `/tools` using the **AI (API key)** and **No API ke
 |---|---|---|
 | Carousel maker | `/carousel` | Edit swipeable slides and export a 4:5 PDF |
 | Image size checker | `/tools/image-sizes` | Drop an image or enter dimensions to verify LinkedIn specs |
-| Video tool | `/video` | Public LinkedIn video lookup plus offline thumbnail frame grabber |
+| Download LinkedIn Videos for Free | `/video` | Free public LinkedIn video MP4 lookup plus offline thumbnail frame grabber |
 
 ### Analytics & benchmarks
 | Tool | Route | What it does |
@@ -125,6 +125,6 @@ npm run start      # Serve production build
 
 - **Reviews storage:** Submitted reader reviews are currently stored in `localStorage` per browser. Connect a shared database (e.g., Postgres, Supabase, or Vercel KV) with moderation before treating them as public site-wide reviews.
 - **AI rate limiting:** The per-visitor hourly limit in `app/api/ai/route.ts` is held in memory and resets on serverless cold starts. Use Redis/KV and set a spend limit on your Anthropic account for production traffic.
-- **Video tool:** `/video` parses publicly exposed OpenGraph/video metadata without login cookies or anti-bot bypass, and includes an offline local thumbnail frame grabber.
+- **Download LinkedIn Videos for Free:** `/video` parses publicly exposed OpenGraph/video metadata without login cookies or anti-bot bypass, and includes an offline local thumbnail frame grabber.
 - **Character limits & benchmarks:** Confirm LinkedIn character limits in `components/Counter.tsx` and keep directional benchmark figures calibrated to your audience.
 - **Not affiliated with LinkedIn.**

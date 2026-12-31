@@ -4,6 +4,7 @@ import Script from "next/script";
 import { Figtree, Gabarito } from "next/font/google";
 import { Footer, Header } from "@/components/Chrome";
 import { CommandPalette } from "@/components/CommandPalette";
+import { QuickToolsPopup } from "@/components/QuickToolsPopup";
 import { ScrollEffects } from "@/components/ScrollEffects";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import "./globals.css";
@@ -102,6 +103,7 @@ gtag('js', new Date());`}
         <SmoothScroll />
         <ScrollEffects />
         <CommandPalette />
+        <QuickToolsPopup />
         <Header />
         <main>{children}</main>
         <Footer />

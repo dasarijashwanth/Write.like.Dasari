@@ -90,7 +90,7 @@ export function VideoTool() {
     <div className="page">
       <section className="gen">
         <div className="gen-form">
-          <h1>LinkedIn video tool</h1>
+          <h1>Download LinkedIn Videos for Free</h1>
           <p>
             Look up public video metadata from a LinkedIn post URL you own or have permission to save, or upload your own clip to grab a crisp thumbnail frame locally.
           </p>
