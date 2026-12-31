@@ -16,7 +16,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://writelikedasari.ve
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "WriteLikeDasari", template: "%s | WriteLikeDasari" },
-  description: "21 free LinkedIn tools to write, format, preview, package, and measure posts in one workspace.",
+  description: "20 free LinkedIn tools to write, format, preview, package, and measure posts in one workspace.",
   openGraph: {
     type: "website",
     siteName: "WriteLikeDasari",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "WriteLikeDasari",
-    description: "21 free LinkedIn tools to write, format, preview, package, and measure posts in one workspace.",
+    description: "20 free LinkedIn tools to write, format, preview, package, and measure posts in one workspace.",
   },
 };
 

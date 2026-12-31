@@ -230,12 +230,4 @@ export const ALL_TOOLS: ToolItem[] = [
     category: "analytics",
     source: "AuthoredUp",
   },
-  {
-    href: "/tools/company-benchmark",
-    name: "Company page benchmark",
-    text: "Compare company post stats to pages of similar size.",
-    art: "Page\nvs tier",
-    category: "analytics",
-    source: "AuthoredUp",
-  },
 ];

@@ -13,7 +13,7 @@ const PLANS = [
     price: "$0",
     cadence: "forever",
     items: [
-      "All 14 browser-only tools (no API key)",
+      "All 13 browser-only tools (no API key)",
       "Studio formatter, preview & counter",
       "Banner maker, quizzes & starter kit",
       "Carousels up to 5 slides",
@@ -25,7 +25,7 @@ const PLANS = [
     price: "$9.99",
     cadence: "/ month",
     items: [
-      "All 21 tools including AI generators",
+      "All 20 tools including AI generators",
       "Post, hook, headline, About & hashtag AI",
       "Unlimited carousels and brand themes",
       "Saved drafts & writing voice presets",

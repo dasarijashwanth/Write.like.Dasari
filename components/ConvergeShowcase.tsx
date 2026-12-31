@@ -17,7 +17,7 @@ export function ConvergeShowcase() {
   return (
     <section className="band converge-band" aria-label="All tools unite into one workspace">
       <div className="converge-head" data-reveal="true">
-        <span className="tag">21 tools · 1 workspace</span>
+        <span className="tag">20 tools · 1 workspace</span>
         <h2>Every tab converges into one calm studio</h2>
         <p className="note">Scroll down to watch formatting, planning, visuals, and analytics pull together.</p>
       </div>
@@ -26,7 +26,7 @@ export function ConvergeShowcase() {
         <div className="converge-hub">
           <strong>WriteLikeDasari</strong>
           <span>Write · Format · Preview · Package · Measure</span>
-          <Link className="btn hi" href="/tools">Explore all 21 tools →</Link>
+          <Link className="btn hi" href="/tools">Explore all 20 tools →</Link>
         </div>
 
         {ORBIT_TABS.map((tab) => (
