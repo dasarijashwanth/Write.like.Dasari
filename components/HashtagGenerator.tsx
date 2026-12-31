@@ -17,29 +17,7 @@ export function HashtagGenerator() {
   const [text, setText] = useStored("wld-hashtags-input", SAMPLE);
 
   const result = useMemo(() => generateHashtags(text), [text]);
-
-  const groups: { title: string; hint: string; tags: string[] }[] = [
-    {
-      title: "Recommended mix (ready to paste)",
-      hint: "Balanced combo of broad, niche, and specific tags.",
-      tags: result.recommended,
-    },
-    {
-      title: "Broad tags",
-      hint: "High-level topics for wider discovery.",
-      tags: result.broad,
-    },
-    {
-      title: "Niche tags",
-      hint: "Focused keywords pulled straight from your post.",
-      tags: result.niche,
-    },
-    {
-      title: "Specific tags",
-      hint: "Two-word phrases matching your exact angle.",
-      tags: result.specific,
-    },
-  ];
+  const allLine = result.all.join(" ");
 
   function loadFromStudio() {
     try {
@@ -65,7 +43,7 @@ export function HashtagGenerator() {
             <span className="tag">Free · No API key</span>
           </div>
           <p>
-            Paste your LinkedIn post below. Keywords are pulled locally inside your browser to build relevant broad, niche, and specific hashtags instantly.
+            Paste your LinkedIn post below. Keywords are extracted locally inside your browser to generate 20 relevant hashtags in one box.
           </p>
 
           <div className="stack">
@@ -102,35 +80,33 @@ export function HashtagGenerator() {
         </div>
 
         <div>
-          <h2>Suggested hashtags</h2>
+          <div className="row spread">
+            <h2>Suggested hashtags</h2>
+            <span className="tag">{result.all.length} tags</span>
+          </div>
           <p className="note gap-top">
-            Updates live as you type. Keeping 3 to 5 focused hashtags keeps posts clean and readable.
+            Updates live as you type. Copy all 20 at once or send them straight into Studio.
           </p>
 
           <div className="out">
-            {groups.map((group) => {
-              const line = group.tags.join(" ");
-              return (
-                <article key={group.title}>
-                  <div className="row spread">
-                    <b>{group.title}</b>
-                    <span className="note">{group.tags.length} tags</span>
-                  </div>
-                  <p className="note gap-top">{group.hint}</p>
-                  <p className="tag-output">{line}</p>
-                  <div className="row">
-                    <CopyButton text={line} label="Copy tags" />
-                    <button
-                      type="button"
-                      className="btn line mini-btn"
-                      onClick={() => appendToStudio(line)}
-                    >
-                      Append to Studio
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+            <article>
+              <div className="pill-row" style={{ marginTop: 0 }}>
+                {result.all.map((tag) => (
+                  <span key={tag} className="slop-chip">{tag}</span>
+                ))}
+              </div>
+              <p className="tag-output">{allLine}</p>
+              <div className="row gap-top">
+                <CopyButton text={allLine} label="Copy all 20" />
+                <button
+                  type="button"
+                  className="btn line mini-btn"
+                  onClick={() => appendToStudio(allLine)}
+                >
+                  Append to Studio
+                </button>
+              </div>
+            </article>
           </div>
         </div>
       </section>
@@ -139,11 +115,11 @@ export function HashtagGenerator() {
         <h2>Questions about hashtags</h2>
         <details open>
           <summary>Does this require Pro or an API key?</summary>
-          <p>No. Keyword extraction and hashtag grouping run 100% locally in your browser for free.</p>
+          <p>No. Keyword extraction and hashtag generation run 100% locally in your browser for free.</p>
         </details>
         <details>
-          <summary>How many hashtags should I use on LinkedIn?</summary>
-          <p>Stick to 3 to 5 relevant tags at the very bottom of your post. Mix one broad industry tag with a couple of specific tags that match your exact topic.</p>
+          <summary>Should I paste all 20 hashtags on LinkedIn?</summary>
+          <p>You can copy all 20 for flexibility or keep the top 3 to 5 most relevant tags inside Studio for a cleaner look.</p>
         </details>
       </section>
     </div>

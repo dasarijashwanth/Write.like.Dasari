@@ -1,6 +1,7 @@
 import { plainText } from "./unicode.ts";
 
 export interface HashtagGroups {
+  all: string[];
   broad: string[];
   niche: string[];
   specific: string[];
@@ -84,8 +85,32 @@ export function generateHashtags(raw: string): HashtagGroups {
     (t) => !STOPWORDS.has(t) && t.length >= 2,
   );
 
+const FALLBACK_TAGS = [
+  "#LinkedIn",
+  "#ContentCreation",
+  "#CareerGrowth",
+  "#Productivity",
+  "#PersonalBranding",
+  "#Leadership",
+  "#WorkBetter",
+  "#WritingTips",
+  "#ProfessionalGrowth",
+  "#FutureOfWork",
+  "#Networking",
+  "#Business",
+  "#Learning",
+  "#Mindset",
+  "#BuildInPublic",
+  "#DigitalMarketing",
+  "#Strategy",
+  "#Growth",
+  "#DailyLessons",
+  "#CreatorEconomy",
+];
+
   if (tokens.length === 0) {
     return {
+      all: FALLBACK_TAGS.slice(0, 20),
       broad: ["#LinkedIn", "#Productivity", "#CareerGrowth"],
       niche: ["#ContentCreation", "#WritingTips", "#PersonalBranding"],
       specific: ["#DailyLessons", "#WorkBetter", "#BuildInPublic"],
@@ -183,7 +208,35 @@ export function generateHashtags(raw: string): HashtagGroups {
     if (tag) uniquePush(recommended, recSeen, tag);
   }
 
+  // Build one unified list of 20 unique relevant hashtags
+  const all: string[] = [];
+  const allSeen = new Set<string>();
+  for (const tag of [...recommended, ...broad, ...niche, ...specific]) {
+    if (all.length < 20) uniquePush(all, allSeen, tag);
+  }
+  for (const w of rankedWords) {
+    if (all.length >= 20) break;
+    uniquePush(all, allSeen, toPascalTag([w]));
+  }
+  for (const phrase of rankedBigrams) {
+    if (all.length >= 20) break;
+    uniquePush(all, allSeen, toPascalTag(phrase.split(" ")));
+  }
+  for (const hit of clusterHits) {
+    for (const tag of hit.tags) {
+      if (all.length < 20) uniquePush(all, allSeen, tag);
+    }
+  }
+  for (let i = 0; i < rankedWords.length - 1 && all.length < 20; i++) {
+    uniquePush(all, allSeen, toPascalTag([rankedWords[i], rankedWords[i + 1]]));
+  }
+  for (const fallback of FALLBACK_TAGS) {
+    if (all.length >= 20) break;
+    uniquePush(all, allSeen, fallback);
+  }
+
   return {
+    all,
     broad,
     niche,
     specific,

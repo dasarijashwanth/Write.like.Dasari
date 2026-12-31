@@ -97,14 +97,12 @@ describe("slopDetector", () => {
 });
 
 describe("generateHashtags", () => {
-  it("extracts keywords and returns grouped broad, niche, specific, and recommended hashtags", () => {
+  it("extracts keywords and returns 20 unique hashtags ready to copy", () => {
     const post = "We built a live dashboard to replace weekly spreadsheet reporting for product design teams.";
     const res = generateHashtags(post);
-    assert.equal(res.broad.length, 3);
-    assert.equal(res.niche.length, 3);
-    assert.equal(res.specific.length, 3);
-    assert.ok(res.recommended.length >= 3);
+    assert.equal(res.all.length, 20);
+    assert.equal(new Set(res.all.map((t) => t.toLowerCase())).size, 20);
     assert.ok(res.keywords.includes("dashboard"));
-    assert.ok(res.recommended.every((tag) => tag.startsWith("#")));
+    assert.ok(res.all.every((tag) => tag.startsWith("#")));
   });
 });
