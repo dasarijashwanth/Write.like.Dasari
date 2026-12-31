@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { ProModal } from "@/components/ProModal";
 import { askAI, messageOf } from "@/lib/ai";
+import { postToSlides } from "@/lib/postToSlides";
 import {
   drawSlide,
   LAYOUTS,
@@ -16,7 +17,7 @@ import {
   THEMES,
 } from "@/lib/slides";
 import type { CarouselTemplate, LayoutId, Slide, TemplateCategory, ThemeCategory } from "@/lib/slides";
-import { useStored } from "@/lib/useStored";
+import { STUDIO_KEY, useStored } from "@/lib/useStored";
 
 export function Carousel() {
   const [slides, setSlides] = useStored<Slide[]>("wld-slides", SAMPLE_SLIDES);
@@ -25,6 +26,7 @@ export function Carousel() {
   const [author, setAuthor] = useStored("wld-slide-author", "Your name");
   const [themeCat, setThemeCat] = useState<"All" | ThemeCategory>("All");
   const [tplCat, setTplCat] = useState<"All" | TemplateCategory>("All");
+  const [postDraft, setPostDraft] = useState("");
   const [selected, setSelected] = useState(0);
   const [topic, setTopic] = useState("");
   const [busy, setBusy] = useState("");
@@ -109,6 +111,27 @@ export function Carousel() {
     setSelected(to);
   }
 
+  function convertPost(source: string) {
+    const clean = source.trim();
+    if (!clean) return setStatus("Paste a post first to turn it into slides.");
+    const next = postToSlides(clean);
+    setSlides(next);
+    setSelected(0);
+    setStatus(`Built ${next.length} slides from your post. Tweak any slide on the right.`);
+  }
+
+  function loadFromStudio() {
+    try {
+      const saved = localStorage.getItem(STUDIO_KEY);
+      const text = saved ? String(JSON.parse(saved)) : "";
+      if (!text.trim()) return setStatus("No draft found in Post Studio yet.");
+      setPostDraft(text);
+      convertPost(text);
+    } catch {
+      setStatus("Could not read your Studio draft.");
+    }
+  }
+
   function applyTemplate(tpl: CarouselTemplate) {
     setSlides(tpl.slides.map((item) => ({ ...item, id: newId() })));
     const idx = THEMES.findIndex((t) => t.name === tpl.themeName);
@@ -116,6 +139,7 @@ export function Carousel() {
     setLayout(tpl.layout);
     setSelected(0);
     setStatus(`Loaded template "${tpl.name}" (${tpl.themeName} + ${tpl.layout}).`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -132,7 +156,7 @@ export function Carousel() {
       if (!written.length) throw new Error("No slides came back. Try again.");
       setSlides(written.map((item) => ({ ...item, id: newId() })));
       setSelected(0);
-      setStatus("New slides are in. Edit any of them below.");
+      setStatus("New slides are in. Edit any of them on the right.");
     } catch (error) {
       setStatus(messageOf(error));
     } finally {
@@ -182,105 +206,136 @@ export function Carousel() {
         <div className="row spread">
           <h1>Carousel maker</h1>
           <div className="row">
-            <button type="button" className="btn line" onClick={() => select(at - 1)}>Previous</button>
-            <button type="button" className="btn line" onClick={() => select(at + 1)}>Next</button>
-            <button type="button" className="btn line" onClick={exportCurrentPng}>PNG slide</button>
-            <button type="button" className="btn" disabled={busy !== ""} onClick={exportPdf}>Export PDF</button>
+            <button type="button" className="btn line mini-btn" onClick={() => select(at - 1)}>Previous</button>
+            <button type="button" className="btn line mini-btn" onClick={() => select(at + 1)}>Next</button>
+            <button type="button" className="btn line mini-btn" onClick={exportCurrentPng}>PNG slide</button>
+            <button type="button" className="btn mini-btn" disabled={busy !== ""} onClick={exportPdf}>Export PDF</button>
           </div>
         </div>
-        <div
-          className="rail"
-          ref={rail}
-          tabIndex={0}
-          role="group"
-          aria-label="Slides, use the arrow keys to move"
-          onKeyDown={onKeyDown}
-        >
-          {slides.map((item, i) => (
-            <canvas
-              key={item.id}
-              width={SLIDE_W}
-              height={SLIDE_H}
-              role="img"
-              className={i === at ? "on" : ""}
-              aria-label={`Slide ${i + 1}: ${item.title}. ${item.body}`}
-              onClick={() => setSelected(i)}
-            />
-          ))}
-        </div>
-        <p className="note" role="status">{status}</p>
-      </section>
+        <p className="note gap-top" role="status">{status}</p>
 
-      <section className="band ce">
-        <div>
-          <h3>Editing slide {at + 1} of {slides.length}</h3>
-          <label>Slide title<input value={slide.title} onChange={(event) => edit({ title: event.target.value })} /></label>
-          <label>Slide text<textarea rows={4} value={slide.body} onChange={(event) => edit({ body: event.target.value })} /></label>
-          <div className="row">
-            <button type="button" className="btn" onClick={add}>Add slide</button>
-            <button type="button" className="btn line" onClick={duplicate}>Duplicate</button>
-            <button type="button" className="btn line" onClick={() => move(-1)}>Move left</button>
-            <button type="button" className="btn line" onClick={() => move(1)}>Move right</button>
-            <button type="button" className="btn line" onClick={remove}>Delete</button>
-          </div>
+        <div className="car-studio gap-top">
+          {/* LEFT SIDEBAR: Layouts & Color themes right next to the live slides */}
+          <aside className="car-sidebar">
+            <div className="car-panel">
+              <h3>Layout design ({LAYOUTS.length})</h3>
+              <div className="layout-grid">
+                {LAYOUTS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={layout === item.id ? "layout-pill on" : "layout-pill"}
+                    aria-pressed={layout === item.id}
+                    onClick={() => setLayout(item.id)}
+                  >
+                    <b>{item.name}</b>
+                    <small>{item.hint}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
 
-          <h3 className="gap-top">Layout design ({LAYOUTS.length})</h3>
-          <div className="layout-grid">
-            {LAYOUTS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={layout === item.id ? "layout-pill on" : "layout-pill"}
-                aria-pressed={layout === item.id}
-                onClick={() => setLayout(item.id)}
-              >
-                <b>{item.name}</b>
-                <small>{item.hint}</small>
-              </button>
-            ))}
-          </div>
-        </div>
+            <div className="car-panel">
+              <h3>Color themes ({THEMES.length})</h3>
+              <div className="cat-tabs compact" role="tablist" aria-label="Theme categories">
+                {(["All", ...THEME_CATEGORIES] as const).map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={themeCat === cat}
+                    className={themeCat === cat ? "cat-tab on" : "cat-tab"}
+                    onClick={() => setThemeCat(cat)}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+              <div className="sw-grid">
+                {visibleThemes.map(({ item, idx }) => (
+                  <button
+                    key={item.name}
+                    type="button"
+                    className={item === theme ? "sw-card on" : "sw-card"}
+                    aria-pressed={item === theme}
+                    onClick={() => setThemeIndex(idx)}
+                  >
+                    <span
+                      className="sw-dot"
+                      style={{ background: `linear-gradient(135deg, ${item.background} 62%, ${item.accent} 62%)` }}
+                    />
+                    <small>{item.name}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </aside>
 
-        <div>
-          <h3>Color themes ({THEMES.length})</h3>
-          <div className="cat-tabs compact" role="tablist" aria-label="Theme categories">
-            {(["All", ...THEME_CATEGORIES] as const).map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={themeCat === cat}
-                className={themeCat === cat ? "cat-tab on" : "cat-tab"}
-                onClick={() => setThemeCat(cat)}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-          <div className="sw-grid">
-            {visibleThemes.map(({ item, idx }) => (
-              <button
-                key={item.name}
-                type="button"
-                className={item === theme ? "sw-card on" : "sw-card"}
-                aria-pressed={item === theme}
-                onClick={() => setThemeIndex(idx)}
-              >
-                <span
-                  className="sw-dot"
-                  style={{ background: `linear-gradient(135deg, ${item.background} 62%, ${item.accent} 62%)` }}
+          {/* RIGHT MAIN: Live preview rail + paste full post + active slide editor */}
+          <div className="car-main">
+            <div
+              className="rail"
+              ref={rail}
+              tabIndex={0}
+              role="group"
+              aria-label="Slides, use the arrow keys to move"
+              onKeyDown={onKeyDown}
+            >
+              {slides.map((item, i) => (
+                <canvas
+                  key={item.id}
+                  width={SLIDE_W}
+                  height={SLIDE_H}
+                  role="img"
+                  className={i === at ? "on" : ""}
+                  aria-label={`Slide ${i + 1}: ${item.title}. ${item.body}`}
+                  onClick={() => setSelected(i)}
                 />
-                <small>{item.name}</small>
-              </button>
-            ))}
-          </div>
+              ))}
+            </div>
 
-          <label>Name on slides<input value={author} onChange={(event) => setAuthor(event.target.value)} /></label>
-          <label>Build from a topic<input value={topic} placeholder="Five lessons from my first year managing" onChange={(event) => setTopic(event.target.value)} /></label>
-          <button type="button" className="btn" disabled={busy !== ""} onClick={() => setShowPro(true)}>
-            {busy === "ai" ? "Writing slides..." : "Write slides with Pro AI"}
-          </button>
-          <p className="note">AI slide drafting requires Pro ($9.99/mo) and replaces the slides you have now.</p>
+            <div className="two-col gap-top">
+              <div className="car-panel">
+                <h3>Editing slide {at + 1} of {slides.length}</h3>
+                <label>Slide title<input value={slide.title} onChange={(event) => edit({ title: event.target.value })} /></label>
+                <label>Slide text<textarea rows={3} value={slide.body} onChange={(event) => edit({ body: event.target.value })} /></label>
+                <label>Name on slides<input value={author} onChange={(event) => setAuthor(event.target.value)} /></label>
+                <div className="row">
+                  <button type="button" className="btn mini-btn" onClick={add}>Add</button>
+                  <button type="button" className="btn line mini-btn" onClick={duplicate}>Duplicate</button>
+                  <button type="button" className="btn line mini-btn" onClick={() => move(-1)}>Left</button>
+                  <button type="button" className="btn line mini-btn" onClick={() => move(1)}>Right</button>
+                  <button type="button" className="btn line mini-btn" onClick={remove}>Delete</button>
+                </div>
+              </div>
+
+              <div className="car-panel">
+                <div className="row spread">
+                  <h3>Paste a post to build slides</h3>
+                  <button type="button" className="link-btn" onClick={loadFromStudio}>Use Studio draft</button>
+                </div>
+                <textarea
+                  rows={4}
+                  value={postDraft}
+                  onChange={(e) => setPostDraft(e.target.value)}
+                  placeholder={"Paste a full LinkedIn post here.\n\nLine 1 becomes the cover slide.\nBullets and paragraphs become inner slides."}
+                />
+                <button type="button" className="btn" onClick={() => convertPost(postDraft)}>
+                  Convert post to slides (free)
+                </button>
+                <div className="car-ai-row">
+                  <input
+                    value={topic}
+                    placeholder="Or type a topic for Pro AI slides"
+                    onChange={(event) => setTopic(event.target.value)}
+                  />
+                  <button type="button" className="btn line mini-btn" disabled={busy !== ""} onClick={() => setShowPro(true)}>
+                    {busy === "ai" ? "Writing..." : "Pro AI"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

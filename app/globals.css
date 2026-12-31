@@ -298,9 +298,19 @@ header nav a:hover::after,header nav a[aria-current]::after{transform:scaleX(1)}
 .sw:hover{transform:scale(1.12) rotate(6deg)}
 
 /* Carousel layouts, categorized color themes & starter templates */
-.cat-tabs.compact{margin:6px 0 4px}
-.cat-tabs.compact .cat-tab{min-height:36px;padding:6px 12px;font-size:13.5px}
-.sw-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.car-studio{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:960px){.car-studio{grid-template-columns:minmax(0,1fr)}}
+.car-sidebar{display:grid;gap:14px;position:sticky;top:82px}
+@media(max-width:960px){.car-sidebar{position:static;order:2}}
+.car-main{display:grid;gap:10px;min-width:0}
+.car-panel{background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;align-content:start}
+.car-panel h3{font-size:17px}
+.car-ai-row{display:flex;gap:8px;align-items:center;padding-top:6px;border-top:1px solid var(--line)}
+.car-ai-row input{min-height:38px;font-size:14px;padding:6px 10px}
+.car-main .rail{padding:10px 4px 18px}
+.cat-tabs.compact{margin:2px 0}
+.cat-tabs.compact .cat-tab{min-height:34px;padding:5px 10px;font-size:12.5px}
+.sw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 @media(max-width:480px){.sw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sw-card{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;transition:border-color .15s,transform .15s}
 .sw-card:hover{border-color:var(--blue);transform:translateY(-1px)}
