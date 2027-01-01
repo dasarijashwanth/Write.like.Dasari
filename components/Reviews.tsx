@@ -30,28 +30,103 @@ function Stars({ value }: { value: number }) {
 }
 
 export function Reviews() {
-  const [reviews, setReviews, ready] = useStored<Review[]>("wld-reviews-v2", []);
+  const [localReviews, setLocalReviews, ready] = useStored<Review[]>("wld-reviews-v2", []);
+  const [remoteReviews, setRemoteReviews] = useState<Review[] | null>(null);
+  const [sharedMode, setSharedMode] = useState<boolean | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
+  const [website, setWebsite] = useState("");
   const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
 
-  // Remove any legacy sample placeholder entries saved in older visits while keeping real submissions.
+  // Remove any legacy sample placeholder entries saved in older visits.
   useEffect(() => {
     if (!ready) return;
-    if (reviews.some(isSampleReview)) {
-      setReviews((cur) => cur.filter((r) => !isSampleReview(r)));
+    if (localReviews.some(isSampleReview)) {
+      setLocalReviews((cur) => cur.filter((r) => !isSampleReview(r)));
     }
-  }, [ready, reviews, setReviews]);
+  }, [ready, localReviews, setLocalReviews]);
 
-  const visibleReviews = reviews.filter((r) => !isSampleReview(r));
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const res = await fetch("/api/reviews", { cache: "no-store" });
+        if (!res.ok) throw new Error("Failed");
+        const data = (await res.json()) as { configured?: boolean; reviews?: Review[] };
+        if (!active) return;
+        if (data.configured && Array.isArray(data.reviews)) {
+          setSharedMode(true);
+          setRemoteReviews(data.reviews);
+        } else {
+          setSharedMode(false);
+        }
+      } catch {
+        if (active) setSharedMode(false);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const visibleReviews =
+    sharedMode && remoteReviews
+      ? remoteReviews
+      : localReviews.filter((r) => !isSampleReview(r));
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setNotice("");
+    setError("");
     const cleanName = name.trim();
     const cleanComment = comment.trim();
-    if (!cleanName || !cleanComment) return;
+    if (!cleanName || cleanComment.length < 3) {
+      setError("Please add your name and a short review.");
+      return;
+    }
+
+    if (sharedMode) {
+      setSubmitting(true);
+      try {
+        const res = await fetch("/api/reviews", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            name: cleanName,
+            role: role.trim(),
+            rating,
+            comment: cleanComment,
+            website,
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { review?: Review; error?: string };
+        if (!res.ok || !data.review) {
+          setError(data.error || "Could not post your review right now.");
+          return;
+        }
+        setRemoteReviews((cur) => [data.review!, ...(cur ?? [])]);
+        setName("");
+        setRole("");
+        setRating(5);
+        setComment("");
+        setWebsite("");
+        setNotice("Thanks. Your review is now live for everyone.");
+      } catch {
+        setError("Network error while saving your review. Please try again.");
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
 
     const entry: Review = {
       id: `${Date.now()}`,
@@ -62,16 +137,16 @@ export function Reviews() {
       date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
     };
 
-    setReviews((cur) => [entry, ...cur.filter((r) => !isSampleReview(r))]);
+    setLocalReviews((cur) => [entry, ...cur.filter((r) => !isSampleReview(r))]);
     setName("");
     setRole("");
     setRating(5);
     setComment("");
-    setNotice("Thanks. Your review was added below (saved locally in this browser).");
+    setNotice("Saved locally in this browser. Shared database connection is pending setup.");
   }
 
-  function remove(id: string) {
-    setReviews((cur) => cur.filter((r) => r.id !== id && !isSampleReview(r)));
+  function removeLocal(id: string) {
+    setLocalReviews((cur) => cur.filter((r) => r.id !== id && !isSampleReview(r)));
   }
 
   const avg = visibleReviews.length
@@ -84,7 +159,9 @@ export function Reviews() {
         <div>
           <h2>Reader reviews & feedback</h2>
           <p className="note gap-top">
-            No login needed. Reviews you add are saved locally in this browser.
+            {sharedMode
+              ? "Public reviews submitted by real WriteLikeDasari users."
+              : "No login needed. Reviews are currently saved per browser until the shared database finishes connecting."}
           </p>
         </div>
         {avg && (
@@ -119,6 +196,12 @@ export function Reviews() {
               />
             </label>
           </div>
+          <div style={{ position: "absolute", left: "-9999px", width: 1, height: 1, overflow: "hidden" }} aria-hidden="true">
+            <label>
+              Website
+              <input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+            </label>
+          </div>
           <div>
             <span className="field-label">Rating</span>
             <div className="star-picker" role="group" aria-label="Select rating">
@@ -143,18 +226,26 @@ export function Reviews() {
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               required
+              minLength={3}
               maxLength={500}
               placeholder="Share honest feedback on the tools you tried…"
             />
           </label>
           <div className="row">
-            <button type="submit" className="btn">Post review</button>
+            <button type="submit" className="btn" disabled={submitting}>
+              {submitting ? "Posting…" : "Post review"}
+            </button>
             {notice && <span className="note" role="status">{notice}</span>}
+            {error && <span className="note" role="alert" style={{ color: "var(--blue)" }}>{error}</span>}
           </div>
         </form>
 
         <div className="review-list">
-          {visibleReviews.length === 0 ? (
+          {loading ? (
+            <div className="review-empty">
+              <p className="note">Loading reviews…</p>
+            </div>
+          ) : visibleReviews.length === 0 ? (
             <div className="review-empty">
               <h3>No reviews yet</h3>
               <p className="note">Be the first to share feedback using the form.</p>
@@ -172,13 +263,15 @@ export function Reviews() {
                     <b>{review.name}</b>
                     <span className="note"> · {review.role}</span>
                   </div>
-                  <button
-                    type="button"
-                    className="link-btn"
-                    onClick={() => remove(review.id)}
-                  >
-                    Remove
-                  </button>
+                  {!sharedMode && (
+                    <button
+                      type="button"
+                      className="link-btn"
+                      onClick={() => removeLocal(review.id)}
+                    >
+                      Remove
+                    </button>
+                  )}
                 </div>
               </article>
             ))

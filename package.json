@@ -10,6 +10,7 @@
     "test": "node --experimental-strip-types --test tests/core.test.ts"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "jspdf": "^4.2.1",
     "lenis": "^1.3.32",
     "next": "^16.5.3",
