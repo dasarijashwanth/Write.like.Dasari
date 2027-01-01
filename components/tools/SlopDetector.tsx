@@ -31,6 +31,7 @@ export function SlopDetector() {
   const router = useRouter();
   const [text, setText] = useStored("wld-slop-text", SLOP_SAMPLE);
   const [previous, setPrevious] = useState<string | null>(null);
+  const [compareOpen, setCompareOpen] = useState(false);
   const [status, setStatus] = useState<{ summary: string; changes: string[] } | null>(null);
   const report = analyzeSlop(text);
 
@@ -45,6 +46,7 @@ export function SlopDetector() {
       return;
     }
     setPrevious(text);
+    setCompareOpen(false);
     setText(res.text);
     const delta = res.beforeScore - res.afterScore;
     setStatus({
@@ -58,6 +60,7 @@ export function SlopDetector() {
 
   function cleanDraft() {
     setPrevious(text);
+    setCompareOpen(false);
     const cleaned = quickHumanize(text);
     setText(cleaned);
     setStatus({
@@ -70,11 +73,13 @@ export function SlopDetector() {
     if (previous === null) return;
     setText(previous);
     setPrevious(null);
+    setCompareOpen(false);
     setStatus(null);
   }
 
   function loadSample(sample: string) {
     setPrevious(null);
+    setCompareOpen(false);
     setStatus(null);
     setText(sample);
   }
@@ -136,12 +141,35 @@ export function SlopDetector() {
 
             {status && (
               <div className="panel-soft" role="status">
-                <b>{status.summary}</b>
+                <div className="row spread">
+                  <b>{status.summary}</b>
+                  {previous !== null && (
+                    <button
+                      type="button"
+                      className="link-btn"
+                      onClick={() => setCompareOpen((cur) => !cur)}
+                    >
+                      {compareOpen ? "Hide compare" : "Compare before / after"}
+                    </button>
+                  )}
+                </div>
                 {status.changes.length > 0 && (
                   <div className="pill-row" style={{ marginTop: "8px" }}>
                     {status.changes.map((c) => (
                       <span key={c} className="slop-chip">{c}</span>
                     ))}
+                  </div>
+                )}
+                {compareOpen && previous !== null && (
+                  <div className="diff-grid gap-top">
+                    <div className="diff-box">
+                      <span className="field-label">Before</span>
+                      <pre data-lenis-prevent>{previous}</pre>
+                    </div>
+                    <div className="diff-box after">
+                      <span className="field-label">After</span>
+                      <pre data-lenis-prevent>{text}</pre>
+                    </div>
                   </div>
                 )}
               </div>

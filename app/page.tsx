@@ -44,9 +44,26 @@ const FAQ = [
   ["Does WriteLikeDasari connect to or post on my LinkedIn account?", "No. WriteLikeDasari never asks for your password, session cookies, or account access, and never posts on your behalf. It is an independent workspace, and benchmark tools like best posting times and engagement tiers are starting guides to compare against your own LinkedIn analytics."],
 ];
 
+const FAQ_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQ.map(([name, text]) => ({
+    "@type": "Question",
+    name,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text,
+    },
+  })),
+};
+
 export default function Home() {
   return (
     <div className="page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
+      />
       <section className="hero band">
         <div>
           <h1>Make your LinkedIn posts worth stopping for</h1>

@@ -18,6 +18,7 @@ export function HashtagGenerator() {
 
   const result = useMemo(() => generateHashtags(text), [text]);
   const allLine = result.all.join(" ");
+  const topFiveLine = result.all.slice(0, 5).join(" ");
 
   function loadFromStudio() {
     try {
@@ -97,6 +98,7 @@ export function HashtagGenerator() {
               </div>
               <p className="tag-output">{allLine}</p>
               <div className="row gap-top">
+                <CopyButton text={topFiveLine} label="Copy top 5" />
                 <CopyButton text={allLine} label="Copy all 20" />
                 <button
                   type="button"

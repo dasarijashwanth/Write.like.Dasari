@@ -494,13 +494,14 @@ export function humanizeDraft(raw: string): HumanizeResult {
   // 8. Tidy punctuation, capitalization, and blank lines while keeping paragraph breaks
   text = text
     .replace(/[ \t]{2,}/g, " ")
-    .replace(/\s+([.,!?;:])/g, "$1")
+    .replace(/[ \t]+([.,!?;:])/g, "$1")
     .replace(/,\s*([.!?])/g, "$1")
     .replace(/,\s*,+/g, ",")
     .replace(/\.{2,}/g, ".")
     .replace(/^[,. \t]+$/gm, "")
     .replace(/^[,.\t ]+/gm, "")
     .replace(/[ \t]+$/gm, "")
+    .replace(/[,;:]+(?=\n|$)/g, ".")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 

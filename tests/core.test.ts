@@ -110,6 +110,7 @@ Agree? Thoughts?
     assert.ok(res.afterScore <= 15, `Expected slop score <= 15, got ${res.afterScore}: ${res.text}`);
     assert.ok(res.changes.length >= 4);
     assert.equal(/[\u2014\u2013]|--/.test(res.text), false);
+    assert.equal(/[,;:](?:\n|$)/.test(res.text), false, `Found trailing comma/colon: ${res.text}`);
     assert.ok(!/let that sink in|read that again|agree\?/i.test(res.text));
   });
 });
