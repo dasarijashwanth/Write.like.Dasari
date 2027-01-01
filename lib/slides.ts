@@ -1,7 +1,10 @@
+export type SlideKind = "cover" | "content" | "statement" | "list" | "cta";
+
 export interface Slide {
   id: string;
   title: string;
   body: string;
+  kind?: SlideKind;
 }
 
 export type ThemeCategory = "Warm" | "Minimal" | "Dark" | "Vibrant";
@@ -268,6 +271,7 @@ interface DrawOptions {
   author: string;
   displayFont: string;
   bodyFont: string;
+  showProgress?: boolean;
 }
 
 function drawDecor(ctx: CanvasRenderingContext2D, o: DrawOptions) {
@@ -307,7 +311,7 @@ function drawDecor(ctx: CanvasRenderingContext2D, o: DrawOptions) {
     ctx.font = `700 28px ${o.displayFont}`;
     ctx.textBaseline = "middle";
     ctx.textAlign = "center";
-    ctx.fillText(index === 0 ? "GUIDE" : `0${index}`, left + 60, 132);
+    ctx.fillText(index === 0 ? "GUIDE" : String(index).padStart(2, "0"), left + 60, 132);
   } else if (layout === "stripe") {
     ctx.globalAlpha = 0.22;
     for (let x = 760; x < SLIDE_W + 400; x += 92) {
@@ -327,7 +331,7 @@ function drawDecor(ctx: CanvasRenderingContext2D, o: DrawOptions) {
     ctx.font = `800 220px ${o.displayFont}`;
     ctx.textAlign = "right";
     ctx.textBaseline = "top";
-    ctx.fillText(index === 0 ? "★" : `0${index}`, SLIDE_W - 96, 86);
+    ctx.fillText(index === 0 ? "★" : String(index).padStart(2, "0"), SLIDE_W - 96, 86);
   } else if (layout === "split") {
     ctx.fillRect(0, 0, SLIDE_W, index === 0 ? 340 : 180);
     ctx.fillStyle = theme.background;
@@ -366,13 +370,33 @@ function drawDecor(ctx: CanvasRenderingContext2D, o: DrawOptions) {
   ctx.restore();
 }
 
-/** Draws one slide. Both the live preview and PDF/PNG export use this same function. */
+function drawPill(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, bg: string, fg: string, font: string) {
+  ctx.save();
+  ctx.font = `700 26px ${font}`;
+  const padX = 26;
+  const h = 54;
+  const w = ctx.measureText(text).width + padX * 2;
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, h / 2);
+  ctx.fill();
+  ctx.fillStyle = fg;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  ctx.fillText(text, x + padX, y + h / 2 + 1);
+  ctx.restore();
+}
+
+/** Draws one slide. Both the live preview and PDF/PNG/video exports use this same function. */
 export function drawSlide(canvas: HTMLCanvasElement, o: DrawOptions) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const { slide, index, theme, layout = "orb" } = o;
+  const { slide, index, total, theme, layout = "orb", showProgress = true } = o;
   const left = layout === "frame" ? 104 : 90;
   const width = SLIDE_W - left * 2;
+  const kind: SlideKind =
+    slide.kind ??
+    (index === 0 ? "cover" : !slide.body.trim() ? "statement" : index === total - 1 && slide.title.trim().endsWith("?") ? "cta" : "content");
 
   ctx.fillStyle = theme.background;
   ctx.fillRect(0, 0, SLIDE_W, SLIDE_H);
@@ -383,32 +407,181 @@ export function drawSlide(canvas: HTMLCanvasElement, o: DrawOptions) {
   ctx.textBaseline = "top";
   ctx.textAlign = "left";
 
-  // Shrink title until it fits comfortably
-  let size = index ? 94 : 118;
-  let lines: string[] = [];
-  for (; size >= 40; size -= 6) {
-    ctx.font = `700 ${size}px ${o.displayFont}`;
-    lines = wrap(ctx, slide.title, width);
-    const fits = lines.every((line) => ctx.measureText(line).width <= width);
-    if (fits && lines.length * size <= 540) break;
+  const hasBody = slide.body.trim().length > 0;
+  const hasTitle = slide.title.trim().length > 0;
+
+  if (kind === "statement") {
+    // Punchy standalone thought with oversized accent quote bar (no awkward fake headline)
+    ctx.save();
+    ctx.fillStyle = theme.accent;
+    ctx.globalAlpha = 0.9;
+    ctx.fillRect(left, 340, 14, 420);
+    ctx.globalAlpha = 0.25;
+    ctx.font = `800 180px ${o.displayFont}`;
+    ctx.fillText("“", left + 36, 220);
+    ctx.restore();
+
+    const statementText = hasTitle ? slide.title : slide.body;
+    let size = 96;
+    let lines: string[] = [];
+    for (; size >= 44; size -= 6) {
+      ctx.font = `700 ${size}px ${o.displayFont}`;
+      lines = wrap(ctx, statementText, width - 56);
+      if (lines.every((l) => ctx.measureText(l).width <= width - 56) && lines.length * size * 1.14 <= 560) break;
+    }
+    let y = Math.max(320, 560 - (lines.length * size * 1.14) / 2);
+    for (const line of lines) {
+      ctx.fillText(line, left + 48, y);
+      y += size * 1.14;
+    }
+    if (hasTitle && hasBody) {
+      y += 28;
+      ctx.globalAlpha = 0.86;
+      ctx.font = `500 40px ${o.bodyFont}`;
+      for (const line of wrap(ctx, slide.body, width - 56)) {
+        if (y > 1080) break;
+        ctx.fillText(line, left + 48, y);
+        y += 54;
+      }
+      ctx.globalAlpha = 1;
+    }
+  } else if (kind === "list") {
+    // Structured bullet/step card layout with accent badges
+    let y = layout === "split" ? 240 : 196;
+    if (hasTitle) {
+      let size = 76;
+      let lines: string[] = [];
+      for (; size >= 42; size -= 4) {
+        ctx.font = `700 ${size}px ${o.displayFont}`;
+        lines = wrap(ctx, slide.title, width);
+        if (lines.every((l) => ctx.measureText(l).width <= width) && lines.length * size <= 240) break;
+      }
+      for (const line of lines) {
+        ctx.fillText(line, left, y);
+        y += size * 1.1;
+      }
+      y += 40;
+    }
+
+    const items = slide.body
+      .split("\n")
+      .map((line) => line.replace(/^(?:•|→|✓|✔|-|\d+\.)\s*/, "").trim())
+      .filter(Boolean);
+
+    const cardGap = 24;
+    const itemCount = Math.max(1, items.length);
+    const available = Math.max(300, 1100 - y);
+    const fontSize = itemCount >= 5 ? 36 : itemCount === 4 ? 40 : 44;
+
+    items.forEach((item, idx) => {
+      if (y > 1060) return;
+      ctx.font = `600 ${fontSize}px ${o.bodyFont}`;
+      const wrapped = wrap(ctx, item, width - 120);
+      const lineH = fontSize * 1.28;
+      const boxH = Math.max(92, wrapped.length * lineH + 40);
+
+      // Subtle translucent card container
+      ctx.save();
+      ctx.fillStyle = theme.text;
+      ctx.globalAlpha = 0.08;
+      ctx.beginPath();
+      ctx.roundRect(left, y, width, boxH, 24);
+      ctx.fill();
+      ctx.restore();
+
+      // Numbered accent pill
+      ctx.save();
+      ctx.fillStyle = theme.accent;
+      ctx.beginPath();
+      ctx.arc(left + 50, y + boxH / 2, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = theme.background;
+      ctx.font = `800 28px ${o.displayFont}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`${idx + 1}`, left + 50, y + boxH / 2 + 1);
+      ctx.restore();
+
+      ctx.fillStyle = theme.text;
+      ctx.font = `600 ${fontSize}px ${o.bodyFont}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      let ty = y + (boxH - wrapped.length * lineH) / 2;
+      for (const l of wrapped) {
+        ctx.fillText(l, left + 98, ty);
+        ty += lineH;
+      }
+
+      y += Math.min(boxH, available) + cardGap;
+    });
+  } else {
+    // Cover, content, or CTA slide
+    const isCover = kind === "cover";
+    const isCta = kind === "cta";
+    let size = isCover ? (hasBody ? 104 : 114) : isCta ? 90 : hasBody ? 84 : 96;
+    let lines: string[] = [];
+    const maxTitleH = hasBody ? (isCover ? 520 : 420) : 640;
+
+    for (; size >= 40; size -= 6) {
+      ctx.font = `700 ${size}px ${o.displayFont}`;
+      lines = wrap(ctx, slide.title, width);
+      const fits = lines.every((line) => ctx.measureText(line).width <= width);
+      if (fits && lines.length * size * 1.08 <= maxTitleH) break;
+    }
+
+    let y = isCover ? (layout === "split" ? 410 : 430) : isCta ? 360 : layout === "split" ? 260 : 230;
+    if (isCta) {
+      drawPill(ctx, "YOUR TURN", left, y - 92, theme.accent, theme.background, o.displayFont);
+    }
+
+    for (const line of lines) {
+      ctx.fillText(line, left, y);
+      y += size * 1.1;
+    }
+
+    if (hasBody) {
+      y += 34;
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      const bodySize = slide.body.length > 220 ? 38 : 44;
+      ctx.font = `500 ${bodySize}px ${o.bodyFont}`;
+      for (const line of wrap(ctx, slide.body, width)) {
+        if (y > 1060) break;
+        ctx.fillText(line, left, y);
+        y += bodySize * 1.38;
+      }
+      ctx.restore();
+    }
+
+    if (isCover && total > 1) {
+      drawPill(ctx, "SWIPE →", left, 1040, theme.accent, theme.background, o.displayFont);
+    }
   }
 
-  let y = index ? (layout === "split" ? 260 : 210) : layout === "split" ? 440 : 490;
-  for (const line of lines) {
-    ctx.fillText(line, left, y);
-    y += size * 1.08;
+  // Optional bottom progress bar on multi-slide decks
+  if (showProgress && total > 1) {
+    const barY = 1180;
+    ctx.save();
+    ctx.fillStyle = theme.text;
+    ctx.globalAlpha = 0.16;
+    ctx.beginPath();
+    ctx.roundRect(left, barY, width, 8, 4);
+    ctx.fill();
+    ctx.fillStyle = theme.accent;
+    ctx.globalAlpha = 0.95;
+    ctx.beginPath();
+    ctx.roundRect(left, barY, width * ((index + 1) / total), 8, 4);
+    ctx.fill();
+    ctx.restore();
   }
 
-  y += 38;
-  ctx.font = `500 46px ${o.bodyFont}`;
-  for (const line of wrap(ctx, slide.body, width)) {
-    if (y > 1130) break;
-    ctx.fillText(line, left, y);
-    y += 64;
-  }
-
+  ctx.fillStyle = theme.text;
   ctx.font = `600 34px ${o.bodyFont}`;
+  ctx.textBaseline = "top";
+  ctx.textAlign = "left";
   ctx.fillText(o.author, left, 1220);
-  ctx.textAlign = "right";
-  ctx.fillText(`${index + 1} / ${o.total}`, SLIDE_W - left, 1220);
+  if (total > 1) {
+    ctx.textAlign = "right";
+    ctx.fillText(`${index + 1} / ${total}`, SLIDE_W - left, 1220);
+  }
 }

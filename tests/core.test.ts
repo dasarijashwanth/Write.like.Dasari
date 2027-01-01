@@ -4,6 +4,7 @@ import { cleanPastedText, formatForLinkedIn, getTextStats, LINKEDIN_SPACER, plai
 import { applyMyStyle, DEFAULT_MY_STYLE } from "../lib/myStyle.ts";
 import { analyzeSlop, humanizeDraft, quickHumanize } from "../lib/slopDetector.ts";
 import { generateHashtags } from "../lib/hashtags.ts";
+import { postToSlides } from "../lib/postToSlides.ts";
 
 describe("formatForLinkedIn", () => {
   it("normalizes CRLF and replaces interior blank lines with Braille spacer", () => {
@@ -146,5 +147,61 @@ Big surprise in my LinkedIn wrapped. Thank you for reading my posts. Swipe to se
     assert.equal(res.keywords.includes("of"), false);
     assert.equal(res.keywords.includes("happy"), false);
     assert.equal(res.keywords.includes("whats"), false);
+  });
+
+  it("prioritizes data science and exact tech-stack hashtags when mentioned", () => {
+    const post = "Built a churn prediction model in Python using XGBoost, SHAP, and MLflow deployed on Databricks with SQL feature tables.";
+    const res = generateHashtags(post);
+    const lower = new Set(res.all.map((t) => t.toLowerCase()));
+    assert.equal(res.all.length, 20);
+    for (const expected of ["#python", "#xgboost", "#explainableai", "#mlflow", "#databricks", "#sql", "#datascience", "#machinelearning"]) {
+      assert.ok(lower.has(expected), `Missing expected tag ${expected} in: ${res.all.join(" ")}`);
+    }
+  });
+});
+
+describe("postToSlides", () => {
+  it("sizes a short post to 1 clean slide without fake swipe filler", () => {
+    const slides = postToSlides("Clear writing beats loud writing every single time.");
+    assert.equal(slides.length, 1);
+    assert.equal(slides[0].kind, "statement");
+    assert.ok(!/swipe through/i.test(slides[0].body));
+  });
+
+  it("groups bullets onto a list slide and removes Point N boilerplate", () => {
+    const post = `I stopped sending status updates.
+
+Nobody read them. I checked.
+
+Now I send one short note on Friday:
+
+→ What shipped
+→ What is stuck
+→ What I need from you
+
+What would you cut from your weekly update?
+
+#Leadership #Teamwork`;
+    const slides = postToSlides(post);
+    assert.ok(slides.length >= 3 && slides.length <= 5, `Got ${slides.length} slides`);
+    assert.equal(slides.some((s) => /^Point \d+$/i.test(s.title)), false);
+    assert.equal(slides.some((s) => s.kind === "list"), true);
+    assert.equal(slides[slides.length - 1].kind, "cta");
+  });
+
+  it("adapts slide count between compact and detailed modes for long posts", () => {
+    const longPost = [
+      "How we redesigned our onboarding from scratch.",
+      "Most new users left before creating their first project. We watched twelve recorded sessions and saw the exact same confusion every time.",
+      "First, we cut the setup wizard from six steps down to two. Nobody wanted to invite teammates before seeing the product work.",
+      "Second, we preloaded a realistic sample workspace so people could click around immediately instead of facing a blank screen.",
+      "Third, we rewrote every button label in plain words. Fewer tooltips meant less reading and faster confidence.",
+      "What happened next:\n→ Activation jumped from 34% to 61%\n→ Support questions dropped by half\n→ Time to first win fell under 3 minutes",
+      "If your onboarding feels slow, watch three real users without helping them. What step trips people up first?",
+    ].join("\n\n");
+    const compact = postToSlides(longPost, "compact");
+    const detailed = postToSlides(longPost, "detailed");
+    assert.ok(compact.length <= 3, `Expected compact <= 3, got ${compact.length}`);
+    assert.ok(detailed.length >= 5, `Expected detailed >= 5, got ${detailed.length}`);
   });
 });

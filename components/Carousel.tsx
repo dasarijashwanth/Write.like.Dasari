@@ -4,6 +4,7 @@ import type { KeyboardEvent } from "react";
 import { ProModal } from "@/components/ProModal";
 import { askAI, messageOf } from "@/lib/ai";
 import { postToSlides } from "@/lib/postToSlides";
+import type { SlideDensity } from "@/lib/postToSlides";
 import {
   drawSlide,
   LAYOUTS,
@@ -16,7 +17,7 @@ import {
   THEME_CATEGORIES,
   THEMES,
 } from "@/lib/slides";
-import type { CarouselTemplate, LayoutId, Slide, TemplateCategory, ThemeCategory } from "@/lib/slides";
+import type { CarouselTemplate, LayoutId, Slide, SlideKind, TemplateCategory, ThemeCategory } from "@/lib/slides";
 import { STUDIO_KEY, useStored } from "@/lib/useStored";
 
 function TemplateThumb({
@@ -63,6 +64,8 @@ export function Carousel() {
   const [themeIndex, setThemeIndex] = useStored("wld-slide-theme", 0);
   const [layout, setLayout] = useStored<LayoutId>("wld-slide-layout", "orb");
   const [author, setAuthor] = useStored("wld-slide-author", "Your name");
+  const [showProgress, setShowProgress] = useStored("wld-slide-progress", true);
+  const [density, setDensity] = useState<SlideDensity>("auto");
   const [themeCat, setThemeCat] = useState<"All" | ThemeCategory>("All");
   const [tplCat, setTplCat] = useState<"All" | TemplateCategory>("All");
   const [postDraft, setPostDraft] = useState("");
@@ -109,10 +112,11 @@ export function Carousel() {
           author,
           displayFont: fonts.display,
           bodyFont: fonts.body,
+          showProgress,
         });
       }
     });
-  }, [slides, theme, layout, author, fonts]);
+  }, [slides, theme, layout, author, fonts, showProgress]);
 
   useEffect(() => {
     const box = rail.current;
@@ -150,13 +154,13 @@ export function Carousel() {
     setSelected(to);
   }
 
-  function convertPost(source: string) {
+  function convertPost(source: string, mode: SlideDensity = density) {
     const clean = source.trim();
     if (!clean) return setStatus("Paste a post first to turn it into slides.");
-    const next = postToSlides(clean);
+    const next = postToSlides(clean, mode);
     setSlides(next);
     setSelected(0);
-    setStatus(`Built ${next.length} slides from your post. Tweak any slide on the right.`);
+    setStatus(`Auto-built ${next.length} ${next.length === 1 ? "slide" : "slides"} (${mode} pacing) with zero AI.`);
   }
 
   function loadFromStudio() {
@@ -213,6 +217,84 @@ export function Carousel() {
     setStatus(`Downloaded slide ${at + 1} as PNG.`);
   }
 
+  async function exportVideo() {
+    if (typeof MediaRecorder === "undefined") {
+      setStatus("Slideshow video export is supported in desktop Chrome, Edge, or Firefox.");
+      return;
+    }
+    const mimeType = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].find((t) =>
+      MediaRecorder.isTypeSupported(t),
+    );
+    if (!mimeType) {
+      setStatus("Your browser does not support WebM video export. Try PNG or PDF instead.");
+      return;
+    }
+    const canvases = Array.from(rail.current?.querySelectorAll("canvas") ?? []);
+    if (!canvases.length) return;
+
+    setBusy("video");
+    setStatus(`Rendering ${canvases.length}-slide video (${Math.round(canvases.length * 2.4)}s)...`);
+    try {
+      const stage = document.createElement("canvas");
+      stage.width = SLIDE_W;
+      stage.height = SLIDE_H;
+      const ctx = stage.getContext("2d");
+      if (!ctx) throw new Error("No canvas context");
+
+      const stream = stage.captureStream(30);
+      const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 3_500_000 });
+      const chunks: BlobPart[] = [];
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) chunks.push(ev.data);
+      };
+
+      const done = new Promise<Blob>((resolve) => {
+        recorder.onstop = () => resolve(new Blob(chunks, { type: "video/webm" }));
+      });
+
+      recorder.start();
+      const holdMs = 2000;
+      const fadeMs = 400;
+      const waitFrame = () => new Promise((r) => requestAnimationFrame(r));
+
+      for (let i = 0; i < canvases.length; i++) {
+        const current = canvases[i];
+        ctx.drawImage(current, 0, 0);
+        const holdEnd = performance.now() + holdMs;
+        while (performance.now() < holdEnd) await waitFrame();
+
+        if (i < canvases.length - 1) {
+          const next = canvases[i + 1];
+          const fadeStart = performance.now();
+          while (true) {
+            const p = Math.min(1, (performance.now() - fadeStart) / fadeMs);
+            ctx.globalAlpha = 1;
+            ctx.drawImage(current, 0, 0);
+            ctx.globalAlpha = p;
+            ctx.drawImage(next, 0, 0);
+            ctx.globalAlpha = 1;
+            if (p >= 1) break;
+            await waitFrame();
+          }
+        }
+      }
+
+      recorder.stop();
+      const blob = await done;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.download = "carousel-slideshow.webm";
+      link.href = url;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      setStatus("Slideshow video downloaded (carousel-slideshow.webm).");
+    } catch {
+      setStatus("Video export failed in this browser. Try PDF or PNG instead.");
+    } finally {
+      setBusy("");
+    }
+  }
+
   async function exportPdf() {
     setBusy("pdf");
     setStatus("Building the PDF...");
@@ -248,6 +330,9 @@ export function Carousel() {
             <button type="button" className="btn line mini-btn" onClick={() => select(at - 1)}>Previous</button>
             <button type="button" className="btn line mini-btn" onClick={() => select(at + 1)}>Next</button>
             <button type="button" className="btn line mini-btn" onClick={exportCurrentPng}>PNG slide</button>
+            <button type="button" className="btn line mini-btn" disabled={busy !== ""} onClick={exportVideo}>
+              {busy === "video" ? "Rendering..." : "Export video"}
+            </button>
             <button type="button" className="btn mini-btn" disabled={busy !== ""} onClick={exportPdf}>Export PDF</button>
           </div>
         </div>
@@ -335,32 +420,37 @@ export function Carousel() {
 
             <div className="two-col gap-top">
               <div className="car-panel">
-                <h3>Editing slide {at + 1} of {slides.length}</h3>
-                <label>Slide title<input value={slide.title} onChange={(event) => edit({ title: event.target.value })} /></label>
-                <label>Slide text<textarea rows={3} value={slide.body} onChange={(event) => edit({ body: event.target.value })} /></label>
-                <label>Name on slides<input value={author} onChange={(event) => setAuthor(event.target.value)} /></label>
-                <div className="row">
-                  <button type="button" className="btn mini-btn" onClick={add}>Add</button>
-                  <button type="button" className="btn line mini-btn" onClick={duplicate}>Duplicate</button>
-                  <button type="button" className="btn line mini-btn" onClick={() => move(-1)}>Left</button>
-                  <button type="button" className="btn line mini-btn" onClick={() => move(1)}>Right</button>
-                  <button type="button" className="btn line mini-btn" onClick={remove}>Delete</button>
-                </div>
-              </div>
-
-              <div className="car-panel">
                 <div className="row spread">
                   <h3>Paste a post to build slides</h3>
                   <button type="button" className="link-btn" onClick={loadFromStudio}>Use Studio draft</button>
                 </div>
                 <textarea
-                  rows={4}
+                  rows={5}
                   value={postDraft}
                   onChange={(e) => setPostDraft(e.target.value)}
-                  placeholder={"Paste a full LinkedIn post here.\n\nLine 1 becomes the cover slide.\nBullets and paragraphs become inner slides."}
+                  placeholder={"Paste any Studio or LinkedIn post here.\n\nShort posts become 1 to 3 slides.\nBullets become numbered visual list cards.\nLong posts split automatically up to 10 slides."}
                 />
-                <button type="button" className="btn" onClick={() => convertPost(postDraft)}>
-                  Convert post to slides (free)
+                <div className="cat-tabs compact" role="group" aria-label="Slide pacing">
+                  {([
+                    ["auto", "Auto size"],
+                    ["compact", "Short (1 to 3)"],
+                    ["detailed", "Full (4 to 10)"],
+                  ] as const).map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      className={density === mode ? "cat-tab on" : "cat-tab"}
+                      onClick={() => {
+                        setDensity(mode);
+                        if (postDraft.trim()) convertPost(postDraft, mode);
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <button type="button" className="btn" onClick={() => convertPost(postDraft, density)}>
+                  Auto-build carousel (free)
                 </button>
                 <div className="car-ai-row">
                   <input
@@ -371,6 +461,41 @@ export function Carousel() {
                   <button type="button" className="btn line mini-btn" disabled={busy !== ""} onClick={() => setShowPro(true)}>
                     {busy === "ai" ? "Writing..." : "Pro AI"}
                   </button>
+                </div>
+              </div>
+
+              <div className="car-panel">
+                <h3>Slide {at + 1} of {slides.length} (optional tweaks)</h3>
+                <label>
+                  Slide style
+                  <select
+                    value={slide.kind ?? (at === 0 ? "cover" : !slide.body.trim() ? "statement" : "content")}
+                    onChange={(event) => edit({ kind: event.target.value as SlideKind })}
+                  >
+                    <option value="cover">Cover slide</option>
+                    <option value="statement">Statement / quote card</option>
+                    <option value="list">Numbered list card</option>
+                    <option value="content">Headline + body</option>
+                    <option value="cta">Closing CTA slide</option>
+                  </select>
+                </label>
+                <label>Slide title<input value={slide.title} onChange={(event) => edit({ title: event.target.value })} /></label>
+                <label>Slide text<textarea rows={3} value={slide.body} onChange={(event) => edit({ body: event.target.value })} /></label>
+                <label>Name on slides<input value={author} onChange={(event) => setAuthor(event.target.value)} /></label>
+                <label className="check-row">
+                  <input
+                    type="checkbox"
+                    checked={showProgress}
+                    onChange={(e) => setShowProgress(e.target.checked)}
+                  />
+                  <span>Show slide progress bar</span>
+                </label>
+                <div className="row">
+                  <button type="button" className="btn mini-btn" onClick={add}>Add</button>
+                  <button type="button" className="btn line mini-btn" onClick={duplicate}>Duplicate</button>
+                  <button type="button" className="btn line mini-btn" onClick={() => move(-1)}>Left</button>
+                  <button type="button" className="btn line mini-btn" onClick={() => move(1)}>Right</button>
+                  <button type="button" className="btn line mini-btn" onClick={remove}>Delete</button>
                 </div>
               </div>
             </div>

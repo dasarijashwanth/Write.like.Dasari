@@ -254,6 +254,131 @@ const KNOWN_PHRASES: [string, string][] = [
   ["team reporting", "#Reporting"],
   ["live dashboard", "#DataVisualization"],
   ["executive presence", "#ExecutivePresence"],
+  ["power bi", "#PowerBI"],
+  ["scikit learn", "#ScikitLearn"],
+  ["apache spark", "#ApacheSpark"],
+  ["apache airflow", "#ApacheAirflow"],
+  ["apache kafka", "#ApacheKafka"],
+  ["hugging face", "#HuggingFace"],
+  ["google cloud", "#GoogleCloud"],
+  ["feature engineering", "#FeatureEngineering"],
+  ["time series", "#TimeSeries"],
+  ["ab testing", "#ABTesting"],
+  ["a/b testing", "#ABTesting"],
+  ["natural language processing", "#NLP"],
+  ["computer vision", "#ComputerVision"],
+  ["reinforcement learning", "#ReinforcementLearning"],
+  ["exploratory data analysis", "#EDA"],
+  ["predictive modeling", "#PredictiveModeling"],
+  ["causal inference", "#CausalInference"],
+  ["statistical modeling", "#Statistics"],
+  ["data pipeline", "#DataEngineering"],
+  ["data pipelines", "#DataEngineering"],
+  ["data lake", "#DataEngineering"],
+  ["data scientist", "#DataScience"],
+  ["data scientists", "#DataScience"],
+  ["data engineer", "#DataEngineering"],
+  ["data engineers", "#DataEngineering"],
+  ["data analyst", "#DataAnalytics"],
+  ["ml engineer", "#MLEngineering"],
+  ["next js", "#NextJS"],
+  ["node js", "#NodeJS"],
+  ["tailwind css", "#TailwindCSS"],
+  ["fine tuning", "#FineTuning"],
+  ["vector database", "#VectorDB"],
+];
+
+/** Exact technology, library, cloud, and data-stack hashtags detected from post mentions. */
+const TECH_TAGS: [string, string][] = [
+  ["python", "#Python"],
+  ["pandas", "#Pandas"],
+  ["numpy", "#NumPy"],
+  ["scipy", "#SciPy"],
+  ["scikit", "#ScikitLearn"],
+  ["sklearn", "#ScikitLearn"],
+  ["pytorch", "#PyTorch"],
+  ["torch", "#PyTorch"],
+  ["tensorflow", "#TensorFlow"],
+  ["keras", "#Keras"],
+  ["xgboost", "#XGBoost"],
+  ["lightgbm", "#LightGBM"],
+  ["catboost", "#CatBoost"],
+  ["shap", "#ExplainableAI"],
+  ["mlflow", "#MLflow"],
+  ["mlops", "#MLOps"],
+  ["airflow", "#ApacheAirflow"],
+  ["dbt", "#dbt"],
+  ["spark", "#ApacheSpark"],
+  ["pyspark", "#PySpark"],
+  ["snowflake", "#Snowflake"],
+  ["databricks", "#Databricks"],
+  ["bigquery", "#BigQuery"],
+  ["redshift", "#Redshift"],
+  ["duckdb", "#DuckDB"],
+  ["polars", "#Polars"],
+  ["jupyter", "#Jupyter"],
+  ["matplotlib", "#DataVisualization"],
+  ["seaborn", "#DataVisualization"],
+  ["plotly", "#Plotly"],
+  ["streamlit", "#Streamlit"],
+  ["gradio", "#Gradio"],
+  ["huggingface", "#HuggingFace"],
+  ["langchain", "#LangChain"],
+  ["langgraph", "#LangGraph"],
+  ["llamaindex", "#LlamaIndex"],
+  ["openai", "#OpenAI"],
+  ["anthropic", "#Anthropic"],
+  ["claude", "#Claude"],
+  ["gemini", "#Gemini"],
+  ["tableau", "#Tableau"],
+  ["powerbi", "#PowerBI"],
+  ["looker", "#Looker"],
+  ["excel", "#Excel"],
+  ["sql", "#SQL"],
+  ["postgres", "#PostgreSQL"],
+  ["postgresql", "#PostgreSQL"],
+  ["mysql", "#MySQL"],
+  ["mongodb", "#MongoDB"],
+  ["redis", "#Redis"],
+  ["kafka", "#ApacheKafka"],
+  ["cuda", "#CUDA"],
+  ["onnx", "#ONNX"],
+  ["statsmodels", "#Statistics"],
+  ["ggplot", "#RStats"],
+  ["tidyverse", "#RStats"],
+  ["rstudio", "#RStats"],
+  ["kaggle", "#Kaggle"],
+  ["react", "#React"],
+  ["nextjs", "#NextJS"],
+  ["typescript", "#TypeScript"],
+  ["javascript", "#JavaScript"],
+  ["nodejs", "#NodeJS"],
+  ["fastapi", "#FastAPI"],
+  ["django", "#Django"],
+  ["flask", "#Flask"],
+  ["golang", "#GoLang"],
+  ["rust", "#Rust"],
+  ["java", "#Java"],
+  ["kotlin", "#Kotlin"],
+  ["swift", "#Swift"],
+  ["flutter", "#Flutter"],
+  ["docker", "#Docker"],
+  ["kubernetes", "#Kubernetes"],
+  ["k8s", "#Kubernetes"],
+  ["terraform", "#Terraform"],
+  ["aws", "#AWS"],
+  ["azure", "#Azure"],
+  ["gcp", "#GoogleCloud"],
+  ["vercel", "#Vercel"],
+  ["supabase", "#Supabase"],
+  ["firebase", "#Firebase"],
+  ["github", "#GitHub"],
+  ["graphql", "#GraphQL"],
+  ["figma", "#Figma"],
+  ["tailwind", "#TailwindCSS"],
+  ["playwright", "#Playwright"],
+  ["notion", "#Notion"],
+  ["stripe", "#Stripe"],
 ];
 
 interface TopicCluster {
@@ -310,16 +435,44 @@ const TOPIC_CLUSTERS: TopicCluster[] = [
     ],
   },
   {
+    id: "datascience",
+    match: [
+      "datascience", "python", "pandas", "numpy", "scipy", "sklearn", "scikit",
+      "pytorch", "tensorflow", "keras", "xgboost", "lightgbm", "catboost",
+      "jupyter", "kaggle", "notebook", "notebooks", "statistics", "statistical",
+      "regression", "classification", "clustering", "bayesian", "causal",
+      "probability", "hypothesis", "experiment", "experimentation", "forecast",
+      "forecasting", "timeseries", "eda", "modeling", "modelling", "shap",
+      "mlops", "mlflow", "polars", "duckdb", "databricks", "snowflake",
+      "pyspark", "spark", "dataset", "datasets", "embeddings", "vector",
+      "accuracy", "precision", "recall", "statsmodels", "tidyverse", "ggplot",
+      "nlp", "churn",
+    ],
+    phrases: [
+      "data science", "data scientist", "data scientists", "machine learning",
+      "deep learning", "predictive modeling", "feature engineering", "time series",
+      "a/b testing", "ab testing", "exploratory data analysis", "causal inference",
+      "statistical modeling", "computer vision", "natural language processing",
+      "scikit learn", "hugging face", "reinforcement learning",
+    ],
+    tags: [
+      "#DataScience", "#MachineLearning", "#Python", "#MLOps",
+      "#PredictiveModeling", "#Statistics", "#FeatureEngineering", "#DataAnalytics",
+      "#DeepLearning", "#AI",
+    ],
+  },
+  {
     id: "data",
     match: [
-      "data", "analytics", "analyst", "dashboard", "dashboards", "sql", "python",
+      "data", "analytics", "analyst", "dashboard", "dashboards", "sql",
       "spreadsheet", "spreadsheets", "excel", "sheets", "reporting", "report",
-      "metrics", "metric", "kpi", "kpis", "bi", "tableau", "powerbi", "warehouse",
-      "pipeline", "dataset", "statistics", "forecast", "forecasting", "chart", "charts",
+      "metrics", "metric", "kpi", "kpis", "bi", "tableau", "powerbi", "looker",
+      "warehouse", "pipeline", "pipelines", "etl", "dbt", "airflow", "bigquery",
+      "redshift", "kafka", "lakehouse", "chart", "charts",
     ],
-    phrases: ["data analytics", "data science", "data engineering", "data visualization", "business intelligence", "team reporting", "live dashboard"],
+    phrases: ["data analytics", "data engineering", "data visualization", "business intelligence", "team reporting", "live dashboard", "power bi", "data pipeline", "data analyst", "data engineer"],
     tags: [
-      "#DataAnalytics", "#BusinessIntelligence", "#DataScience", "#DataVisualization",
+      "#DataAnalytics", "#BusinessIntelligence", "#DataEngineering", "#DataVisualization",
       "#Reporting", "#Metrics", "#SQL", "#Analytics", "#DataDriven", "#Operations",
     ],
   },
@@ -571,6 +724,19 @@ export function generateHashtags(raw: string): HashtagGroups {
     };
   }
 
+  // Match exact technologies/tools/libraries mentioned in the post
+  const matchedTech: { term: string; tag: string }[] = [];
+  const seenTechTags = new Set<string>();
+  for (const [term, tag] of TECH_TAGS) {
+    if (tokenSet.has(term)) {
+      const key = tag.toLowerCase();
+      if (!seenTechTags.has(key)) {
+        seenTechTags.add(key);
+        matchedTech.push({ term, tag });
+      }
+    }
+  }
+
   // Match curated multi-word phrases first (highest topical precision)
   const matchedPhrases: { phrase: string; tag: string }[] = [];
   const seenPhraseTags = new Set<string>();
@@ -680,6 +846,11 @@ export function generateHashtags(raw: string): HashtagGroups {
     if (all.length < TARGET_COUNT) uniquePush(all, allSeen, p.tag);
   }
 
+  // Priority 1b: Exact tech stack / libraries / frameworks the post mentions
+  for (const t of matchedTech) {
+    if (all.length < TARGET_COUNT) uniquePush(all, allSeen, t.tag);
+  }
+
   // Priority 2: Pull proportionally from the strongest matched topic clusters
   // Avoid letting a weak single-word side match (e.g. one mention of "data" or "team")
   // dump 5 unrelated niche tags like #SQL or #RemoteWork.
@@ -738,7 +909,7 @@ export function generateHashtags(raw: string): HashtagGroups {
     uniquePush(all, allSeen, fb);
   }
 
-  // Keywords: only matched phrases and allowlisted/domain noun words (never stray adjectives/verbs)
+  // Keywords: matched phrases, exact tech stack terms, and domain noun words
   const keywords: string[] = [];
   const kwSeen = new Set<string>();
   for (const p of matchedPhrases) {
@@ -746,6 +917,13 @@ export function generateHashtags(raw: string): HashtagGroups {
     if (!kwSeen.has(p.phrase)) {
       kwSeen.add(p.phrase);
       keywords.push(p.phrase);
+    }
+  }
+  for (const t of matchedTech) {
+    if (keywords.length >= 8) break;
+    if (!kwSeen.has(t.term)) {
+      kwSeen.add(t.term);
+      keywords.push(t.term);
     }
   }
   for (const w of rankedWords) {
