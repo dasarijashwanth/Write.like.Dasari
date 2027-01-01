@@ -1,0 +1,52 @@
+name: CI & Production Lighthouse
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 13 * * 1"
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Test, typecheck & build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build production bundle
+        run: npm run build
+
+  lighthouse:
+    name: Production Lighthouse audit
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    steps:
+      - name: Run Lighthouse against live production URL
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: |
+            https://write-like-dasari.vercel.app/
+            https://write-like-dasari.vercel.app/tools
+            https://write-like-dasari.vercel.app/studio
+            https://write-like-dasari.vercel.app/video
+          uploadArtifacts: true
+          temporaryPublicStorage: true

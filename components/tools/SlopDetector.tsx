@@ -89,6 +89,15 @@ export function SlopDetector() {
     router.push("/studio");
   }
 
+  function sendToHashtags() {
+    try {
+      localStorage.setItem("wld-hashtags-input", JSON.stringify(text));
+    } catch {
+      // Ignore storage errors.
+    }
+    router.push("/generate/hashtags");
+  }
+
   return (
     <div className="page">
       <section className="gen">
@@ -134,6 +143,9 @@ export function SlopDetector() {
                 </button>
               )}
               <CopyButton text={text} label="Copy draft" linkedInSpacing />
+              <button type="button" className="btn line" onClick={sendToHashtags}>
+                Generate hashtags
+              </button>
               <button type="button" className="btn line" onClick={openInStudio}>
                 Open in Studio
               </button>

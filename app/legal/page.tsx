@@ -16,7 +16,7 @@ export default function LegalPage() {
         <h2>Privacy</h2>
         <h3>What stays on your device</h3>
         <p>
-          Your drafts, My style preferences, theme choice, starter kit progress, engagement log, brand assessment answers, and local reader reviews are stored in your browser’s <code>localStorage</code>. They are not uploaded to a WriteLikeDasari database.
+          Your drafts, My style preferences, theme choice, starter kit progress, engagement log, and brand assessment answers are stored in your browser’s <code>localStorage</code>. They are not uploaded to a WriteLikeDasari database. Reader reviews you choose to submit are stored publicly in a shared Neon Postgres database (name, optional role, rating, comment, and timestamp only; no email or account required).
         </p>
 
         <h3>Images and exports</h3>

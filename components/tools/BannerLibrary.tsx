@@ -150,6 +150,34 @@ function drawBanner(
   }
 }
 
+function BannerThumb({
+  tpl,
+  headline,
+  subline,
+}: {
+  tpl: BannerTemplate;
+  headline: string;
+  subline: string;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (ref.current) {
+      drawBanner(ref.current, tpl, headline, subline, false);
+    }
+  }, [tpl, headline, subline]);
+
+  return (
+    <canvas
+      ref={ref}
+      width={W}
+      height={H}
+      className="banner-thumb"
+      aria-label={`Example preview of ${tpl.name} banner style`}
+    />
+  );
+}
+
 export function BannerLibrary() {
   const [tplId, setTplId] = useState(TEMPLATES[0].id);
   const [headline, setHeadline] = useState("Turning complex ideas into clear products");
@@ -210,7 +238,8 @@ export function BannerLibrary() {
         </div>
       </div>
 
-      <h2 className="gap-top-lg">Choose a style</h2>
+      <h2 className="gap-top-lg">Example gallery (live preview)</h2>
+      <p className="note gap-top">Every style updates live with your headline and subline. Click any preview to switch.</p>
       <div className="banner-grid gap-top">
         {TEMPLATES.map((item) => (
           <button
@@ -219,15 +248,7 @@ export function BannerLibrary() {
             className={item.id === tpl.id ? "banner-swatch on" : "banner-swatch"}
             onClick={() => setTplId(item.id)}
           >
-            <span
-              className="banner-chip"
-              style={{
-                background: `linear-gradient(120deg, ${item.bg1}, ${item.bg2})`,
-                borderColor: item.accent,
-              }}
-            >
-              <i style={{ background: item.accent }} />
-            </span>
+            <BannerThumb tpl={item} headline={headline} subline={subline} />
             <b>{item.name}</b>
           </button>
         ))}

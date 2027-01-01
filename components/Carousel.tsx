@@ -19,6 +19,45 @@ import {
 import type { CarouselTemplate, LayoutId, Slide, TemplateCategory, ThemeCategory } from "@/lib/slides";
 import { STUDIO_KEY, useStored } from "@/lib/useStored";
 
+function TemplateThumb({
+  tpl,
+  author,
+  displayFont,
+  bodyFont,
+}: {
+  tpl: CarouselTemplate;
+  author: string;
+  displayFont: string;
+  bodyFont: string;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const tplTheme = THEMES.find((t) => t.name === tpl.themeName) ?? THEMES[0];
+
+  useEffect(() => {
+    if (!ref.current) return;
+    drawSlide(ref.current, {
+      slide: { id: tpl.id, ...tpl.slides[0] },
+      index: 0,
+      total: tpl.slides.length,
+      theme: tplTheme,
+      layout: tpl.layout,
+      author,
+      displayFont,
+      bodyFont,
+    });
+  }, [tpl, tplTheme, author, displayFont, bodyFont]);
+
+  return (
+    <canvas
+      ref={ref}
+      width={SLIDE_W}
+      height={SLIDE_H}
+      className="tpl-thumb"
+      aria-label={`Preview of ${tpl.name} cover slide`}
+    />
+  );
+}
+
 export function Carousel() {
   const [slides, setSlides] = useStored<Slide[]>("wld-slides", SAMPLE_SLIDES);
   const [themeIndex, setThemeIndex] = useStored("wld-slide-theme", 0);
@@ -361,32 +400,30 @@ export function Carousel() {
           ))}
         </div>
         <div className="tpl-grid">
-          {visibleTemplates.map((tpl) => {
-            const tplTheme = THEMES.find((t) => t.name === tpl.themeName) ?? THEMES[0];
-            return (
-              <article key={tpl.id} className="tpl-card">
-                <div
-                  className="tpl-preview"
-                  style={{ background: tplTheme.background, color: tplTheme.text }}
-                >
-                  <span className="tpl-accent" style={{ background: tplTheme.accent }} />
-                  <b>{tpl.slides[0].title}</b>
-                  <small>{tpl.slides.length} slides · {tpl.layout}</small>
+          {visibleTemplates.map((tpl) => (
+            <article key={tpl.id} className="tpl-card">
+              <div className="tpl-thumb-wrap" onClick={() => applyTemplate(tpl)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); applyTemplate(tpl); } }}>
+                <TemplateThumb
+                  tpl={tpl}
+                  author={author}
+                  displayFont={fonts.display}
+                  bodyFont={fonts.body}
+                />
+                <span className="tpl-count">{tpl.slides.length} slides · {tpl.layout}</span>
+              </div>
+              <div className="tpl-meta">
+                <div className="row spread">
+                  <span className="tag">{tpl.category}</span>
+                  <span className="note">{tpl.themeName}</span>
                 </div>
-                <div className="tpl-meta">
-                  <div className="row spread">
-                    <span className="tag">{tpl.category}</span>
-                    <span className="note">{tpl.themeName}</span>
-                  </div>
-                  <h3>{tpl.name}</h3>
-                  <p className="note">{tpl.summary}</p>
-                  <button type="button" className="btn line mini-btn" onClick={() => applyTemplate(tpl)}>
-                    Use template
-                  </button>
-                </div>
-              </article>
-            );
-          })}
+                <h3>{tpl.name}</h3>
+                <p className="note">{tpl.summary}</p>
+                <button type="button" className="btn line mini-btn" onClick={() => applyTemplate(tpl)}>
+                  Use template
+                </button>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 

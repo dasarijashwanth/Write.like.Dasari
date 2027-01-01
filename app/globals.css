@@ -632,6 +632,13 @@ footer .logo:hover span{transform:none}
 .diff-box{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px;min-width:0}
 .diff-box.after{border-color:var(--blue)}
 .diff-box pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:500 13.5px/1.5 var(--font-body),sans-serif;color:var(--ink);max-height:220px;overflow-y:auto}
+
+/* Real canvas thumbnail galleries (Carousels & Banners) */
+.tpl-thumb-wrap{position:relative;cursor:pointer;overflow:hidden;border-radius:12px 12px 0 0;background:var(--soft);aspect-ratio:4/5;width:100%}
+.tpl-thumb{display:block;width:100%;height:100%;object-fit:cover;transition:transform .24s ease}
+.tpl-thumb-wrap:hover .tpl-thumb{transform:scale(1.025)}
+.tpl-count{position:absolute;left:10px;bottom:10px;padding:4px 10px;border-radius:999px;background:#181211cc;color:#fffaf6;font:600 12px var(--font-body),sans-serif;backdrop-filter:blur(4px)}
+.banner-thumb{display:block;width:100%;height:auto;aspect-ratio:4/1;border-radius:8px;border:1px solid #00000014}
 .cmd-box{display:grid}
 .cmd-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1.5px solid var(--line)}
 .cmd-head input{border:0;background:none;padding:6px 0;min-height:36px;box-shadow:none!important}
